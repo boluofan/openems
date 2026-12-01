@@ -107,9 +107,9 @@ UI 通过 WebSocket 连 Edge 的 `Controller.Api.Websocket`（默认 8085）或 
 
 | 对象 | 问题 | 处置 |
 |-|-|-|
-| `ui/` | AGPL-3.0 | 直接删除，或永不构建 |
+| `ui/` | AGPL-3.0 | ✅ **已移除**（2026-12-01）：目录整体删除（1644 个文件），并连带清理 CI / docker / gitpod / debian 打包 / dependabot / codecov 中的前端链路，明细见 `08-license-and-commercial.md` §3.4 |
 | `io.openems.edge.meter.eastron` | `Proprietary (for now)`，无授权 | ✅ **已移除**（2026-12-01）：bundle 目录已删，`EdgeApp.bndrun` 两处引用已摘；`io.openems.edge.core` 的 `EastronMeter` App 保留为死链（本项目用自研前端，不走上游 AppManager）。现场若要接 SDM 系列表，按 `08-license-and-commercial.md` §4.1 自写驱动 |
-| `io.openems.edge.katek.edcom` | LGPL-3.0 | 不配 KATEK 电池就不打包（`EdgeApp.bndrun` 第 180/408 行） |
+| `io.openems.edge.katek.edcom` | LGPL-3.0 | 不配 KATEK 电池就不打包（`EdgeApp.bndrun` 第 178/403 行；eastron 移除后行号前移 2 行） |
 | `com.fazecast.jSerialComm` | LGPL-3.0 / Apache-2.0 双许可 | 显式选 Apache-2.0 |
 | `javax.jmdns`、`com.sun.jna` | 双许可 | 同样选 Apache-2.0 |
 
@@ -242,7 +242,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2
 
 **开工前**
 - [ ] `git fetch upstream --tags`，从 `2026.11.0` 开 `vendor/base-2026.11.0`
-- [ ] 删除 `ui/` 目录
+- [x] ~~删除 `ui/` 目录~~ ✅ 2026-12-01 已完成（含 CI / docker / 打包脚本的连带清理）
 - [x] ~~移除 `eastron`（bndrun 两处 + 构建排除）~~ ✅ 2026-12-01 已完成
 - [ ] 确认不需要 `katek`（LGPL，不用就不打包）
 - [ ] 装 JDK 21（不是 25）

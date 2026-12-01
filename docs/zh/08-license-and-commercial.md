@@ -64,7 +64,7 @@ Java 源文件**没有**逐文件协议头（`grep "Eclipse Public License" --in
 - `io.openems.edge.katek.edcom/bnd.bnd` → LGPL-3.0（KATEK 的 BMS 通信库，`com.ed.*` 包）
 - `io.openems.edge.meter.eastron/bnd.bnd` → `Proprietary (for now)`，`Bundle-Vendor` 是 `Microcare (Destrier Electronics Pty Ltd)`
 
-> ⚠️ 上游（`2026.11.0`）的默认发行装配里**两个都带着**：`EdgeApp.bndrun` 第 180/408 行是 katek、第 188/415 行是 eastron。也就是说**上游构建出来的 Edge 发行包自带一个无授权私有 bundle**。
+> ⚠️ 上游（`2026.11.0`）的默认发行装配里**两个都带着**：`EdgeApp.bndrun` 原第 180/408 行是 katek、原第 188/415 行是 eastron。也就是说**上游构建出来的 Edge 发行包自带一个无授权私有 bundle**。（eastron 已移除后，本仓库中 katek 现位于第 178/403 行。）
 >
 > **本仓库状态**：`eastron` 已于 2026-12-01 移除（目录 + 装配两处），详见 §4.1；`katek` 暂未处理（不用 KATEK 电池时应在自建 bndrun 中排除）。注意：移除后 katek 的行号不变（它在 eastron 之前），但 eastron 之后的条目整体前移。
 
@@ -146,11 +146,13 @@ AGPL-3.0 比 GPL 多一条 §13（Remote Network Interaction）：**只要用户
 
 ### 3.2 三种处置方案
 
+> **本项目已选定方案 C 并落地（2026-12-01）：`ui/` 目录整体删除，共 1644 个跟踪文件。** 下表的 A / B 保留在此，仅作为决策依据与备选路线存档。
+
 | 方案 | 做法 | 成本 | 闭源程度 | 适用 |
 |-|-|-|-|-|
 | **A. 原样使用** | 前端一个字节不改，部署时附"源码见 https://github.com/OpenEMS/openems 某 commit" | 极低 | 前端不闭源，但也没你的东西 | 内部试点、 demo、非商业项目 |
 | **B. Fork 并开源前端** | 改品牌、加页面，把 fork 的 UI 仓库公开（AGPL），后端与 Edge 保持闭源 | 中 | **前端开源、后端闭源** | 大多数厂商的现实选择；前端通常不是核心 IP |
-| **C. 自研前端** | 不碰 `ui/`，自己写 Web/App，通过 Edge 的 `Controller.Api.Websocket`（默认 8085）走 JSON-RPC | 高（现有 UI 约 985 个 ts 文件 / 10.4 万行） | **完全闭源** | 要做品牌化产品、要上小程序/App、有前端团队 |
+| **C. 自研前端（✅ 已采用）** | 不碰 `ui/`，自己写 Web/App，通过 Edge 的 `Controller.Api.Websocket`（默认 8085）走 JSON-RPC | 高（上游 UI 约 985 个 ts 文件 / 10.4 万行） | **完全闭源** | 要做品牌化产品、要上小程序/App、有前端团队 |
 
 **方案 C 的法律边界**（关键）：
 
@@ -162,6 +164,34 @@ AGPL-3.0 比 GPL 多一条 §13（Remote Network Interaction）：**只要用户
 ### 3.3 别指望"买一份授权"
 
 仓库内**没有任何** UI 商业授权的入口，`README.md` 只提到可以加入 OpenEMS Association（会员制，用于社区与路线图影响力，不是授权买卖）。理论上你可以直接联系 AGPL 代码的版权人（协会 + FENECON + 各贡献者）谈双许可，但 8 年、几十家贡献者的版权分散，实操难度极高。**方案 B 或 C 更现实。**
+
+### 3.4 删除 `ui/` 时连带改了什么（已执行）
+
+删目录很简单，难的是把围绕它的**构建与工具链**一并摘干净，否则会在 CI 或打包时才炸。2026-12-01 实际改动如下：
+
+| 文件 | 改动 | 不改的后果 |
+|-|-|-|
+| `ui/`（1644 个文件） | 整体删除 | — |
+| `.github/workflows/build.yml` | 删除 `build-ui` job | CI 每次 push 尝试 `npm ci` 失败 |
+| `.github/workflows/release.yml` | 删除 `build-ui` job；`release` 的 `needs` 去掉它；移除 `openems-ui.tar.xz` 产物 | 打 tag 时 release 流程失败或发布空产物 |
+| `.github/workflows/docker.yml` | 矩阵去掉 `ui-edge` / `ui-backend` | 构建镜像时 Dockerfile 不存在 |
+| `tools/docker/ui/` | 整目录删除 | 同上 |
+| `tools/gitpod/openems-ui/` | 整目录删除 | — |
+| `tools/common.sh` | `common_build_ui` 改为明确报错；Android/iOS 构建函数同样改为报错；`common_build_edge_and_ui_in_parallel` 只构建 Edge | 调用方拿到晦涩的 `npm: command not found` |
+| `tools/build-debian-package.sh` | 去掉 UI 打包段（不再复制 `ui/target`、不再写 changelog.json） | 打包脚本因 `ui/target` 不存在而中断 |
+| `tools/prepare-commit.sh` | 末尾删除前端 `npm install` / `ng lint` / `ng build` / Karma 段落 | 每次提交前整理脚本都在最后一步炸掉 |
+| `.github/dependabot.yml` | 删除 npm `/ui` 生态 | 每周对不存在的目录开依赖 PR |
+| `codecov.yml` | 删除 `openems_ui` 组件 | 覆盖率报告出现空组件 |
+| `.ona/automations.yaml` | 删除 `installUiDeps` 任务与 `uiDevServer` 服务 | 每任务失败一次 |
+| `.gitpod.yml` | 删除 UI 任务与 4200 端口 | 启动即失败 |
+| `.github/skills/oe-ui-test/` | 整目录删除 | 指向不存在目录的技能说明 |
+| `.devcontainer/Dockerfile`、`.gitpod.Dockerfile` | 保留 Node 安装（无害，见下） | — |
+
+**刻意保留的部分**：
+
+- `tools/debian/etc/nginx/conf.d/80.conf` **保留**。它把 `/websocket` 反代到 8085、`/rest/` 反代到 8084，正是自研前端要用的入口契约；只是 docroot `/usr/share/openems/www` 由你的前端产物填充。
+- `tools/prepare-commit.sh` 里的 `ui` 目录名白名单**保留**。那只是遍历目录时的跳过列表，目录不存在则无影响。
+- `.devcontainer` / `.gitpod.Dockerfile` 里的 Node 安装**保留**。它们不参与产品构建，删掉反而增加与上游的 diff。
 
 ---
 
@@ -312,7 +342,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 - [ ] **禁止跨层复制**：CI 加一条检查，禁止 `proprietary/` 里出现 `io.openems` 包内的实现代码（只允许 import）
 - [x] ~~**剔除 eastron**~~ ✅ 2026-12-01 已移除（目录 + bndrun 两处，App 死链保留）
 - [ ] **非 KATEK 场景剔除 katek**
-- [ ] **前端决策**：方案 A/B/C 三选一并写进技术方案（见 3.2）
+- [x] ~~**前端决策**：方案 A/B/C 三选一~~ ✅ 选定方案 C：`ui/` 已整体删除（2026-12-01，1644 个文件，含 `ui/AGENTS.md`），配套清理见 §3.4
 
 ### 7.2 交付侧（每个出货版本）
 
@@ -339,7 +369,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 | 风险 | 触发条件 | 后果 | 缓解 |
 |-|-|-|-|
 | 被认定未履行 EPL 源码义务 | 改了 core 但没发布源码，且被上游/竞品/客户发现 | 停止分发、补开源、赔偿；商誉损失 | 用 patch 管理改动，出货即发布 |
-| 前端 AGPL 违规 | 改 UI 但未开源 | 同上，且 AGPL 惩罚性更强（覆盖整个前端） | 方案 B 或 C |
+| 前端 AGPL 违规 | 从 git 历史恢复 `ui/` 并改品牌 | 同上，且 AGPL 惩罚性更强（覆盖整个前端） | ✅ 已整体删除；自研前端另仓 |
 | 用了 eastron 私有 bundle | 直接发默认发行包（或从 git 历史误恢复该目录） | 被 Microcare 主张侵权 | ✅ 已从本仓库移除；自建 bndrun 里不要再加回 |
 | 把 EPL 代码抄进私有模块 | 图省事复制实现 | 私有模块被迫开源，商业价值丧失 | CI 检查 + 代码评审 |
 | 用了 2018 年前的版本 | 拿了老 tag | 实际是 AGPL 义务，全栈开源 | 只用 2018-05-13 之后的版本 |

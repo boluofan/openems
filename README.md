@@ -91,3 +91,11 @@ Copyright (C) 2016-2026 OpenEMS Association e.V.
 
 This product includes software developed at FENECON GmbH: you can
 redistribute it and/or modify it under the terms of the [GNU Affero General Public License version 3](LICENSE-AGPL-3.0).
+
+---
+
+**Note (vendor fork):** the upstream `ui/` directory has been removed from this
+repository on 2026-12-01 (it is licensed AGPL-3.0 and therefore incompatible with
+closed-source distribution). This repository now contains only EPL-2.0 code
+(Edge, Backend and shared libraries). The frontend is developed and shipped
+separately. See `docs/zh/08-license-and-commercial.md` for details.

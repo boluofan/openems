@@ -15,18 +15,18 @@ OpenEMS（商业发行版为 FEMS）是一套模块化能源管理系统，由�
 |-|-|-|-|
 | Edge | `io.openems.edge.*` | 现场侧采集与控制：对接设备、执行控制算法、按 PLC 级周期运行 | 低功耗工控机/嵌入式（约 1 GB RAM、2 核、4 GB 磁盘） |
 | Backend | `io.openems.backend.*` | 云端聚合、监控、远程下发 | 服务器 JVM |
-| UI | `ui/` | Angular/Ionic 前端，实时监控与配置（**本项目不使用，见 §1.1 / §7**） | 浏览器 / 移动端（Capacitor） |
+| UI | **已从本仓库移除**（2026-12-01） | 前端由自研实现，独立仓库、独立构建；本仓库只提供 WebSocket JSON-RPC 服务端 | 自研 Web 前端 + 独立部署的 Web 服务器 |
 
 **技术栈**
 
 - **Java 21**（`gradle.properties` 的 `java_source`/`java_target`、`cnf/build.bnd` 的 `javac.source/target/release`、三个 `.bndrun` 的 `-runee` 全部为 21）
 - Gradle 9.8.1（Wrapper）+ bnd/OSGi workspace（bnd 7.4.0），运行时为 Apache Felix
 - JUnit 5（Jupiter）、Mockito、Checkstyle 11.1.0、JaCoCo 0.8.15
-- UI（上游，本项目不构建）：Angular 22 + Ionic 8 + Capacitor 8 + ngx-formly，测试用 Karma + Jasmine，格式化用 Prettier，Lint 用 ESLint
+- **无 Node/npm 依赖**：`ui/` 已删除，仓库内不再有前端构建链路，也不再需要 Node 工具链
 
-**规模参考**：约 213 个 Edge bundle、22 个 Backend bundle、5580 个 `.java` 文件；上游 UI 约 960 个 `.ts` 文件（仅参考，不得复制）。因此"全局搜索 + 就近模仿"远比凭空设计抽象更可靠。
+**规模参考**：约 213 个 Edge bundle、22 个 Backend bundle、5580 个 `.java` 文件。因此"全局搜索 + 就近模仿"远比凭空设计抽象更可靠。
 
-**许可证**：Edge/Backend 为 EPL-2.0；UI 为 AGPL-3.0。商用前必须理解两者差别，见 `docs/zh/08-license-and-commercial.md`。
+**许可证**：Edge/Backend 为 EPL-2.0（弱著佐权，允许闭源商用）。上游 UI 为 AGPL-3.0，已整体移除，本仓库不再包含任何 AGPL 代码。详见 `docs/zh/08-license-and-commercial.md`。
 
 ### 1.1 本项目定位与边界（先读这段）
 
@@ -34,13 +34,13 @@ OpenEMS（商业发行版为 FEMS）是一套模块化能源管理系统，由�
 |-|-|
 | 基线 | 上游 tag `2026.11.0`，commit `3eb006a`（2026-10-30） |
 | JDK | **21**（不是 25；上游在 `2026-10-31` 才把 develop 升到 25，尚未进入任何稳定版） |
-| 协议 | Edge/Backend = EPL-2.0（模块级弱著佐权，允许闭源）；UI = AGPL-3.0（本项目不使用） |
-| 产品策略 | Edge + Backend 闭源商用；前端自研，走 WebSocket JSON-RPC，不复用 `ui/` |
+| 协议 | Edge/Backend = EPL-2.0（模块级弱著佐权，允许闭源）；上游 UI 为 AGPL-3.0，**已整体移除**，仓库内不再有 AGPL 代码 |
+| 产品策略 | Edge + Backend 闭源商用；前端自研（仅 Web，不做 App），走 WebSocket JSON-RPC |
 
 **三条硬约束**
 
 1. **优先新增文件，不要修改上游文件。** EPL 的开源义务绑定在"被修改的文件"上。需要装配新 bundle 时自建 application 模块与自己的 `.bndrun`，不要把条目写进 `io.openems.edge.application/EdgeApp.bndrun`；需要改构建配置时新增 `cnf/<vendor>.bnd`（bnd 会合并 `cnf/*.bnd`），不要改 `cnf/build.bnd`。**确需修改上游文件时先告知用户**——这些改动日后必须开源。
-2. **绝不复制 `ui/` 中的任何代码。** `ui/` 是 AGPL-3.0，把它的 TypeScript 类、组件、样式、i18n 文案复制进自研前端，会让自研前端整体变成 AGPL 衍生作品。需要协议类型定义时，从 **EPL 侧**的 `io.openems.common/src/io/openems/common/jsonrpc/`（`base/request/response/notification`）生成。
+2. **`ui/` 已于 2026-12-01 整体删除，禁止重新引入或从上游拷贝。** 上游 UI 是 AGPL-3.0，通过网络提供服务即触发全套源码开放义务。自研前端的协议类型一律从 **EPL 侧**的 `io.openems.common/src/io/openems/common/jsonrpc/`（`base/request/response/notification`）生成，不要参考上游 `ui/src/app/shared/jsonrpc/` 的实现细节。若因查阅历史需要临时取回，用 `git show 17793cf23a:ui/...` 只读查看，**不得落地到工作区**。
 3. **`io.openems.edge.meter.eastron` 已从本仓库移除，不要恢复、不要加回装配。** 其 `Bundle-License` 为 `Proprietary (for now)`，等于无授权。已于 2026-12-01 删除目录并从 `EdgeApp.bndrun` 摘除两处引用（选保留 App 死链的方案，避免改上游文件）。**遗留**：`io.openems.edge.core` 的 `EastronMeter`（`App.Meter.Eastron`）等 3 处代码仍指向它，属已知死链，本项目不走上游 AppManager 故无害；**不要**为了"清理干净"去改这些上游文件。现场若要接 SDM120 / SDM630 等导轨表，在自己新建的 bundle 里重写 Modbus 驱动，照 `io.openems.edge.meter.chint` 的结构，详见 `docs/zh/08-license-and-commercial.md` §4.1.1。
 
 `io.openems.edge.katek.edcom` 为 LGPL-3.0，非 KATEK 电池场景不要打包。完整合规清单见 `docs/zh/09-commercial-baseline.md`。
@@ -63,10 +63,11 @@ openems/
 ├─ io.openems.backend.edge.application/ BackendEdgeApp.bndrun
 ├─ cnf/                          bnd 工作区配置：build.bnd、checkstyle.xml、formatter.properties、pom.xml(SBOM)
 ├─ doc/                          Antora 文档站（modules/ROOT/pages）
-├─ ui/                           上游 Angular/Ionic 前端（AGPL-3.0，本项目不使用，见 §7）
 ├─ tools/                        docker、integration_tests、发布与提交脚本
 └─ gradle/build-logic/           Gradle 约定插件（bundle-aggregates 等）
 ```
+
+> 上游的 `ui/`（Angular/Ionic，AGPL-3.0）已整体删除，本仓库不含任何前端代码与 Node 构建链路。
 
 **单个 bundle 的标准布局**（以 `io.openems.edge.evse.chargepoint.keba` 为例）：
 
@@ -99,15 +100,7 @@ Windows（PowerShell，本仓库当前开发环境）：
 
 Linux/macOS 把 `.\gradlew.bat` 换成 `./gradlew`。
 
-**UI：本项目不构建、不修改。** 前端自研并放在独立仓库，只通过 WebSocket JSON-RPC 与 Edge（`Controller.Api.Websocket`，默认 8085）或 Backend（`Ui.Websocket`，默认 8082）通信。`ui/` 仅作**行为参考**，且严禁复制其代码（见 §1.1）。
-
-若为排查问题临时运行上游 UI（只读用途）：
-
-```bash
-cd ui
-npm test -- --watch=false --browsers=ChromeHeadlessCI
-npx prettier --check <file>
-```
+**UI：本仓库不含前端代码，也没有 Node 构建链路。** 前端自研并放在独立仓库，只通过 WebSocket JSON-RPC 与 Edge（`Controller.Api.Websocket`，默认 8085）或 Backend（`Ui.Websocket`，默认 8082）通信。Deploy 时前端静态文件由独立 Web 服务器托管（上游 Debian 包的 nginx 约定：docroot `/usr/share/openems/www`，并把 `/websocket` 反代到 8085、`/rest/` 反代到 8084，可直接沿用）。
 
 **CI 校验顺序**（`.github/workflows/build.yml`，等同"提交前对照表"）：
 `checkstyleAll` → `build` → `resolve` → 校验 `EdgeApp.bndrun` / `BackendApp.bndrun` 的 `git diff` 必须为空。
@@ -115,7 +108,7 @@ npx prettier --check <file>
 **约束**
 
 - 优先跑最小范围任务（单 bundle 的 `test`/`checkstyleMain`），不要动辄全量构建。
-- 除非明确要求，不要启动长时间阻塞或 watch 类命令（`--continuous`、`ng serve`、`ng test` 不带 `--watch=false`）。
+- 除非明确要求，不要启动长时间阻塞或 watch 类命令（`--continuous`）。
 - 不要升级依赖、Gradle Wrapper、插件，也不要引入新框架。
 
 ---
@@ -203,7 +196,7 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 - **行尾 `//`**：JDT 格式化器把行尾 `//` 视为强制换行。只在需要保持链式调用分行时使用，不要句句都加；**改动文件时已有的 `//` 必须保留**。
 - **导入顺序**：静态导入在前，随后 `java` → `javax` → `org` → `com` → 其他包（字母序）；禁止未使用导入与通配导入。
 - **Checkstyle**：`cnf/checkstyle.xml`，`maxWarnings = 0`，`ignoreFailures = false`。提交前 `.\gradlew.bat checkstyleAll` 必须干净。
-- **注释**：优先自解释的命名与结构；只解释非显而易见的意图、约束、权衡。**代码注释一律英文**（本文档本身为中文不受此限）。
+- **注释**：优先自解释的命名与结构；只解释非显而易见的意图、约束、权衡。**本项目新增的代码注释一律用中文**（见 §8「语言约定」）。既有英文注释采取**增量翻译**策略：改到哪个文件，就顺手把该文件里被触碰区域的英文注释译成中文；没碰到的文件不去翻，避免制造与上游冲突的大 diff。
 - **复用**：先用现成工具类，别手写轮子——`io.openems.common.utils.*`（`JsonUtils`、`TextProvider`、`ReflectionUtils`）、`io.openems.edge.common.channel.ChannelUtils` 等，测试代码同理。
 - **风格**：小步、聚焦的 diff；除显式要求外保持既有行为；跟随邻近代码的既有模式，不要先加抽象。
 - **依赖**：`cnf/pom.xml` 必须显式声明所有编译期/运行期实际用到的 Maven 依赖（含传递依赖，跳过 `optional`/`provided`/`test`），使其可当完整 SBOM 使用；加依赖后跑一次 `resolve.*` 任务验证。
@@ -226,22 +219,23 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 
 ---
 
-## 7. UI（`ui/`，上游代码，仅作参考）
+## 7. 前端（自研，不在本仓库）
 
-> **禁止在本仓库修改或复用 `ui/`。** 它采用 AGPL-3.0：任何基于它的修改版，在通过网络提供服务时都必须向用户开放完整源码。本项目的产品策略是**自研前端**，因此本节内容仅用于"读懂上游行为 / 对齐协议"，不能作为新前端的代码来源。若确需调整上游 UI 以供内部参考，改动前必须先告知用户。
+> `ui/` 已于 2026-12-01 整体删除（1644 个文件）。上游 UI 是 AGPL-3.0，通过网络对外提供服务即触发完整源码开放义务，与"后端闭源商用"的产品策略直接冲突，因此彻底移除。**不要从上游或 git 历史恢复 `ui/` 到工作区。**
 
-上游约定见 `ui/AGENTS.md`，要点：
+**自研前端必须遵守的边界**
 
-- 应用代码在 `src/app/`，共享代码在 `src/app/shared/`，主题与品牌资源在 `src/themes/`；`angular.json` 是构建配置的唯一真相。
-- 模板用 Angular 控制流 `@if` / `@for` / `@switch`，**不要新增** `*ngIf` / `*ngFor` / `*ngSwitch`。
-- 每个改动文件跑 Prettier（`npx prettier --write`），并保持 `--check` 通过。
-- 新代码需在 `strictTemplates` 与 `typescript-strict-plugin` 下编译干净；**不要**新增/放宽 `// @ts-strict-ignore`。
-- 成员可见性默认 `private`（模板可访问 private，不要为模板放宽）。
-- 禁止用 `delete` 删属性，改为重建对象。
-- 用户可见文案变更必须同步 `src/assets/i18n/` 与各模块局部 `i18n/`，且补齐全部语言（cz、de、en、es、fr、ja、lt、nl、sv）；缺失键会静默回退英文；删除废弃键。
-- 涉及可编辑属性的 `updateComponentConfig`，必须同步 `ComponentConfigGuard.UPDATABLE_PROPERTIES`（`io.openems.edge.common`）。
-- JSON-RPC 请求/响应示例用 ` ```json ` 代码块写在类/命名空间 JSDoc 中（不要用 `@typedef` 或 `<pre>`）。
-- 测试：Karma + Jasmine，工具在 `ui/src/app/shared/components/shared/testing/`，`EdgeConfig`/`Edge` 用 `DummyConfig` 构造。详见 `.github/skills/oe-ui-test/SKILL.md`。
+1. **协议类型来源**：从 EPL 侧的 `io.openems.common/src/io/openems/common/jsonrpc/{base,request,response,notification}` 生成 TypeScript 类型；也可以抓取运行中实例的真实报文反向推导。**不要**参考上游 `ui/src/app/shared/jsonrpc/` 的类实现。
+2. **三不复制**：组件/指令/管道、主题与 SCSS、i18n 文案与语言包。
+3. **不做同一构建产物**：前端独立仓库、独立 CI、独立发布，只通过 WebSocket + JSON-RPC 与 Edge/Backend 通信——这是两个独立程序间的网络通信，不构成结合作品。
+4. **对接端口**：Edge 本地 `Controller.Api.Websocket`（默认 8085）、REST 8084；Backend 侧 `Ui.Websocket`（默认 8082）、`B2B` REST 8075 / WebSocket 8076。
+5. **可编辑属性白名单**：`updateComponentConfig` 能改哪些属性由 `io.openems.edge.common` 的 `ComponentConfigGuard.UPDATABLE_PROPERTIES` 决定，新增可编辑属性时要在这侧（EPL 代码）同步，而不是在前端硬编码。
+
+历史代码仅供查阅（只读，勿落地）：
+
+```bash
+git show 17793cf23a:ui/src/app/shared/jsonrpc/base.ts   # 仅用于理解报文结构
+```
 
 ---
 
@@ -251,8 +245,29 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 - 升级上游：只 cherry-pick 安全修复与所需设备驱动，不做全量 rebase；每季度评估一次。
 - **未经用户明确确认不得创建提交**；改动默认留在工作区待评审。
 - **禁止 `git push` 及任何推送/强推操作**——推送由仓库所有者本人执行。
-- 提交前建议跑 `tools/prepare-commit.sh`：它会补齐空 `test/` 目录的 `.gitignore`、重置 `.classpath`、按 `LC_ALL=C` 排序各 `bnd.bnd` 的 `-buildpath`、重建并 resolve 三个 `.bndrun`、执行 Java 与 UI 构建和测试。（若已删除 `ui/`，需跳过其中的 UI 步骤。）
+- 提交前建议跑 `tools/prepare-commit.sh`：它会补齐空 `test/` 目录的 `.gitignore`、重置 `.classpath`、按 `LC_ALL=C` 排序各 `bnd.bnd` 的 `-buildpath`、重建并 resolve 三个 `.bndrun`、执行 `./gradlew build`。**末尾的前端 lint/构建/测试段已随 `ui/` 一并删除**，脚本现在纯 Java 流程。
 - 直接跑过 `resolve.*` 后务必 `git diff` 检查 bndrun：bnd 会把新条目追加到末尾导致乱序，需要手工重排。
+
+### 语言约定（强制）
+
+**代码注释、commit message、文档一律用中文；标识符保持在英文。**
+
+上游代码的英文注释不搞全仓库批量翻译（会导致与上游的 diff 全面冲突、后续 cherry-pick 寸步难行），采用**增量翻译**：改到哪个文件，就顺手把该文件里被修改/新增区域的注释译成中文；未触碰的文件与未触碰的段落保持原文。
+
+| 对象 | 语言 | 说明 |
+|-|-|-|
+| 新增代码注释、Javadoc | **中文** | 新写的注释必须是中文 |
+| 改到既有文件时的注释 | **增量中文** | 只翻译本次改动涉及的类/方法/字段及其上下文注释；同一文件里没碰到的其它部分不动 |
+| 未触碰的上游文件 | 保持英文 | 不为「统一语言」单独发起翻译提交 |
+| commit message | **中文** | 可保留上游惯用标签前缀，如 `[Edge] 移除无授权的私有电表驱动`；正文用中文 |
+| 文档（`docs/`、`AGENTS.md`、`readme.adoc`、发布说明） | **中文** | 面向上游提交的补丁除外 |
+| 类名、方法名、变量名、包名、`ChannelId` 常量 | 英文 | 属对外契约，不因语言约定改动 |
+| 日志文案（`logInfo` 等） | 中文 | 但**已被外部系统/告警规则匹配的字符串不要改** |
+| 面向上游的 PR / issue / 补丁说明 | 英文 | 提交给 OpenEMS 上游时用英文，本仓库内部用中文 |
+
+例外：`i18n` 资源文件、协议字段名、第三方库要求的格式字符串，按原规范处理，不受本约定影响。
+
+**增量翻译的边界**：一次改动的注释翻译量应与改动量成正比。若某文件只是改了一行，就不要顺带把它 800 行注释全译了——那会让 review 和上游合并都变痛。大范围翻译只在「该文件本就要大改」或「用户明确要求」时做。
 
 ---
 
@@ -263,18 +278,20 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 | 编译通过但运行期 `ClassNotFoundException` / 组件不激活 | `bnd.bnd` 的 `-buildpath` 漏了依赖 bundle；OSGi 靠它算 Import-Package |
 | 新 bundle 打包后不生效 | 未进入 `EdgeApp.bndrun` 的 `-runrequires`/`-runbundles`，或 resolve 顺序被打乱 |
 | nature 探测不到设备 | 实现类没有显式列出子 nature 的父接口 |
-| 改了 ChannelId 后 UI/历史数据异常 | ChannelId 是对外契约，改名即破坏兼容 |
+| 改了 ChannelId 后历史数据/前端异常 | ChannelId 是对外契约，改名即破坏兼容 |
 | Checkstyle 报 warning 导致构建失败 | `maxWarnings = 0`，不是提示而是阻断 |
 | 测试目录找不到 | 测试在 `test/`，不是 `src/test/java` |
 | 格式化后 diff 巨大 | 未用 `cnf/formatter.properties` 的 Eclipse profile，或丢了行尾 `//` 强制换行标记 |
-| UI 文案显示英文 | 新 key 未加到全部 9 个语言文件，静默回退英文 |
+| 执行 `npm` / `ng` 命令报错 | `ui/` 已删除，本仓库没有 Node 工程；前端在独立仓库 |
 | bndrun 出现无意义 diff | `resolve` 后未重排序；CI 会用 `git diff --exit-code` 拦截 |
 | 编译报 "release 25 not supported" 之类 | 环境装了 JDK 25 或 17；本项目基线是 **21**，编译与运行都用 21 |
 | 改一行上游文件后被迫开源 | EPL 的 Source Code 定义**包含配置文件**；改 `EdgeApp.bndrun`、`cnf/build.bnd` 同样算 Modified Work，应改用自建 application 模块与 `cnf/<vendor>.bnd` |
-| 自研前端被动变成 AGPL | 复制了 `ui/src` 的 TS 类型、组件、样式或 i18n 文案；协议类型应从 `io.openems.common/src/io/openems/common/jsonrpc/` 生成 |
+| 自研前端被动变成 AGPL | 从 git 历史取回了 `ui/src` 的 TS 类型、组件、样式或 i18n 文案；协议类型应从 `io.openems.common/src/io/openems/common/jsonrpc/` 生成 |
 | 发行包夹带无授权代码 | 上游 `EdgeApp.bndrun` 默认含 `Proprietary (for now)` 的 eastron；本仓库已移除，注意别从旧 commit 恢复目录或加回 `-runbundles` |
 | 现场要接 SDM 系列电表却找不到驱动 | eastron 已移除；新建自己的 bundle 重写 Modbus 驱动（照 `io.openems.edge.meter.chint`），不要恢复私有 bundle |
 | 运行期缺 `org.osgi.service.http` 静态资源能力 | Edge 进程不托管前端文件；UI 由独立 Web 服务器（上游 Debian 包用 nginx）提供 |
+| commit message 或**新增**注释写成了英文 | 违反 §8「语言约定」；改用中文重写（提交未推送时可用 `git reset --soft` 重排），内容不动 |
+| 想「把注释统一成中文」而全仓库批量替换 | 违反增量策略：未触碰的上游文件保持英文；批量翻译会造成巨型 diff 与上游合并冲突，只翻本次改动涉及的区域 |
 
 ---
 
@@ -283,14 +300,15 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 **要做的**
 
 - 先读邻近实现与配套测试，再动手；优先复用既有工具类、Channel 模式、测试夹具。
-- 改动后跑最窄的验证：单 bundle `test` + `checkstyleMain`；碰 UI 就加 Prettier 与 `npm run lint`。
+- 改动后跑最窄的验证：单 bundle `test` + `checkstyleMain`。本仓库不含前端，无需任何 Node 相关检查。
 - 变更用户可见行为时，同步更新测试、`readme.adoc` 或 `doc/` 下的设计文档。
+- **写注释、commit message、文档时用中文**（见 §8「语言约定」）；标识符保持英文。改到既有文件时顺手把该文件被触碰区域的英文注释译成中文，其它文件不动。
 - 报告结果时说明：改了哪些文件、跑了哪些命令、哪些没验证以及原因。
 
 **不要做的**
 
 - 不要顺手重构无关代码、改依赖版本、引入新框架。
-- 不要复制 `ui/` 中的任何代码、主题、样式或 i18n 文案到自研前端。
+- 不要把上游 `ui/` 从 git 历史恢复到工作区，也不要复制其代码、主题、样式或 i18n 文案到自研前端。
 - 不要为图省事把新增 bundle 写进上游 `EdgeApp.bndrun`，或直接改 `cnf/build.bnd`——这会触发 EPL 的开源义务。
 - 不要在未确认时提交或推送。
 - 不要为了"跑通"而放宽 Checkstyle、ts-strict、`strictTemplates` 或删测试。
@@ -304,7 +322,7 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 |-|-|
 | 根构建脚本 / 汇总任务 | `build.gradle.kts` |
 | 上游基线 | tag `2026.11.0` / commit `3eb006a`（当前 `base-pro`） |
-| 协议原文 | `LICENSE-EPL-2.0`（Edge/Backend）、`LICENSE-AGPL-3.0`（UI） |
+| 协议原文 | `LICENSE-EPL-2.0`（适用于本仓库全部 Java 代码）、`LICENSE-AGPL-3.0`（仅历史存档，仓库已无 AGPL 代码） |
 | Java 版本与插件版本 | `gradle.properties` |
 | bnd 工作区全局配置 | `cnf/build.bnd` |
 | Checkstyle 规则 | `cnf/checkstyle.xml` |
@@ -314,11 +332,10 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 | 提交前整理脚本 | `tools/prepare-commit.sh` |
 | Java 格式技能 | `.github/skills/oe-java-format/SKILL.md` |
 | Java 测试技能 | `.github/skills/oe-junit/SKILL.md` |
-| UI 测试技能 | `.github/skills/oe-ui-test/SKILL.md` |
 | 代码评审技能 | `.github/skills/oe-review/SKILL.md`、`JAVA.md`、`TYPESCRIPT.md`、`CLEAN_CODE.md` |
-| UI 专属约定（上游，仅参考） | `ui/AGENTS.md` |
+| Debian 打包（仅 Edge） | `tools/build-debian-package.sh`、`tools/debian/` |
 | 贡献指南 | `.github/CONTRIBUTING.md` |
-| 中文架构与业务文档（含 45 张 Mermaid 图） | `docs/zh/README.md`、`docs/zh/index.html` |
+| 中文架构与业务文档（含 46 张 Mermaid 图） | `docs/zh/README.md`、`docs/zh/index.html` |
 | 开源协议与二开合规分析 | `docs/zh/08-license-and-commercial.md` |
 | 商用落地：闭源边界 / JDK / 基线选择 | `docs/zh/09-commercial-baseline.md` |
 | Docker 与集成测试 | `tools/docker/`、`tools/integration_tests/` |
