@@ -177,7 +177,10 @@ AGPL-3.0 比 GPL 多一条 §13（Remote Network Interaction）：**只要用户
 | `.github/workflows/docker.yml` | 矩阵去掉 `ui-edge` / `ui-backend` | 构建镜像时 Dockerfile 不存在 |
 | `tools/docker/ui/` | 整目录删除 | 同上 |
 | `tools/gitpod/openems-ui/` | 整目录删除 | — |
-| `tools/common.sh` | `common_build_ui` 改为明确报错；Android/iOS 构建函数同样改为报错；`common_build_edge_and_ui_in_parallel` 只构建 Edge | 调用方拿到晦涩的 `npm: command not found` |
+| `tools/common.sh` | `common_build_ui` 改为明确报错；**Android / iOS / `create_ios_app_release` 三个函数整体删除**（145 行）；`common_build_edge_and_ui_in_parallel` 只构建 Edge | 调用方拿到晦涩的 `npm: command not found`，或读到永远执行不到的死代码 |
+| `tools/drone/openems-android.sh` | 删除（构建 `openems-android` 镜像，全仓库无调用者） | 误导维护者以为还有 App 构建能力 |
+| `tools/deploy/ios/` | 整目录删除（Fastlane 与版本号 Ruby 脚本，仅被已删除的 iOS 函数引用） | 无用工具链残留 |
+| `tools/create-release.sh` | 删除（整条流程依赖 FENECON 内网 `origin`、`git-flow`、`code` 命令与 `ui/` 的 changelog 文件，且末段自带 `git push`） | 走到一半必然失败，还可能误推到上游仓库 |
 | `tools/build-debian-package.sh` | 去掉 UI 打包段（不再复制 `ui/target`、不再写 changelog.json） | 打包脚本因 `ui/target` 不存在而中断 |
 | `tools/prepare-commit.sh` | 末尾删除前端 `npm install` / `ng lint` / `ng build` / Karma 段落 | 每次提交前整理脚本都在最后一步炸掉 |
 | `.github/dependabot.yml` | 删除 npm `/ui` 生态 | 每周对不存在的目录开依赖 PR |
