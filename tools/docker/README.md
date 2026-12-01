@@ -7,7 +7,3 @@
 ## Edge
 
 ### see [Edge/README.md](./edge/README.md)
-
-## UI
-
-### see [UI/README.md](./ui/README.md)

@@ -127,9 +127,8 @@ common_build_backend() {
 
 # Build OpenEMS Edge and UI in parallel
 common_build_edge_and_ui_in_parallel() {
-    # TODO use 'parallel' tool for reliable implementation
-    common_build_edge
-    common_build_ui
+    # 本分支已移除 ui/ 目录，前端自研且不在本仓库构建，此处只构建 Edge
+    common_build_edge "$@"
 }
 
 
@@ -177,32 +176,20 @@ common_test() {
 }
 
 # Build OpenEMS UI
+#
+# 本分支已移除 `ui/` 目录：前端采用自研实现，独立仓库、独立构建，
+# 不参与此仓库的任何流程。此处仅保留失败的显式提示，避免调用方
+# 拿到晦涩的 `npm: command not found` 或目录不存在错误。
 common_build_ui() {
-    common_print_banner "Build OpenEMS UI"
-    if [ "${NODE_MODULES_CACHE}" != "" -a -d "$NODE_MODULES_CACHE" ]; then
-        echo "## Use cached node_modules"
-        mv -f "${NODE_MODULES_CACHE}" "ui/node_modules"
-    fi
-    cd ui
-
-    # Install dependencies from package.json
-    npm ci
-    if [ "${NG_CLI_CACHE_PATH}" != "" ]; then
-        echo "## Angular Cache: $NG_CLI_CACHE_PATH"
-        node_modules/.bin/ng config cli.cache.path "$NG_CLI_CACHE_PATH"
-    fi
-    # Lint and Build
-    node_modules/.bin/ng lint
-    node_modules/.bin/ng build -c "${THEME},${THEME}-edge-prod,prod"
-    cd ..
-
-    if [ "${NODE_MODULES_CACHE}" != "" ]; then
-        echo "## Refresh node_modules cache"
-        mv -f "ui/node_modules" "${NODE_MODULES_CACHE}"
-    fi
+    echo "ERROR: 本仓库已移除 ui/ 目录，无法构建前端。请到自研前端仓库执行构建。" >&2
+    exit 1
 }
 
 common_build_android_app() {
+    # 本分支不做移动端 App，且 ui/ 已移除，此流程不可用
+    echo "ERROR: 本仓库已移除 ui/ 目录，不支持构建 Android App。" >&2
+    exit 1
+
     echo "# Build OpenEMS Android APP"
     if [ "${NODE_MODULES_CACHE}" != "" -a -d "$NODE_MODULES_CACHE" ]; then
         echo "## Use cached node_modules"
@@ -236,6 +223,10 @@ common_build_android_app() {
 
 # Builds, exports and uploads a ios app.
 common_build_ios_app() {
+    # 本分支不做移动端 App，且 ui/ 已移除，此流程不可用
+    echo "ERROR: 本仓库已移除 ui/ 目录，不支持构建 iOS App。" >&2
+    exit 1
+
     GIT_ROOT_DIR=$(git rev-parse --show-toplevel)
     THEME=""
     CONFIGURATION="Release"

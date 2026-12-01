@@ -1,11 +1,4 @@
 tasks:
-  installUiDeps:
-    name: Install UI dependencies
-    description: Install npm dependencies for the Angular UI.
-    command: cd ui && npm ci
-    triggeredBy:
-      - postDevcontainerStart
-
   buildBackend:
     name: Build Backend
     description: Compile and assemble the OpenEMS Backend JAR (skips tests).
@@ -22,19 +15,12 @@ tasks:
 
   buildAll:
     name: Build All
-    description: Compile backend, edge, and UI (skips tests).
+    description: Compile backend and edge (skips tests).
     command: ./gradlew build buildBackend buildEdge -x test
     triggeredBy:
       - manual
 
 services:
-  uiDevServer:
-    name: UI Dev Server
-    description: Angular dev server for the OpenEMS UI on port 4200.
-    commands:
-      start: cd ui && ng serve -c openems-backend --host 0.0.0.0 --disable-host-check
-      ready: curl -sf http://localhost:4200 > /dev/null
-
   openemsBackend:
     name: OpenEMS Backend
     description: OpenEMS Backend OSGi runtime.

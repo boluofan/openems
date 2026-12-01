@@ -53,21 +53,6 @@ updates:
         patterns:
           - "net.bytebuddy:*"
 
-  - package-ecosystem: "npm"
-    directory: "/ui"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 1
-    groups:
-      openems-ui:
-        applies-to: "version-updates"
-        patterns:
-          - "*"
-      openems-ui-security:
-        applies-to: "security-updates"
-        patterns:
-          - "*"
-
   - package-ecosystem: "pip"
     directory: "/tools/integration_tests"
     schedule:

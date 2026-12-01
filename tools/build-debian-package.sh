@@ -1,12 +1,14 @@
 #!/bin/bash
 #
-# Creates a Debian package for OpenEMS Edge + UI
+# Creates a Debian package for OpenEMS Edge
+#
+# 注意：本分支已移除 `ui/` 目录（前端自研，不进此仓库），
+# 因此打包只包含 Edge，不再包含 nginx 托管的静态前端。
 
 set -e
 
 OUTPUT=$( realpath ${1:-.} )
 
-DEBIAN_UI_LOCATION=tools/debian/usr/share/openems/www
 DEBIAN_EDGE_LOCATION=tools/debian/usr/lib/openems/
 
 main() {
@@ -76,20 +78,6 @@ prepare_deb_template() {
         common_build_edge
         cp build/openems-edge.jar $DEBIAN_EDGE_LOCATION/openems.jar
     fi
-
-    echo "## Add OpenEMS UI"
-
-    if [ -d "$DEBIAN_UI_LOCATION" ] && [ "$(ls -A $DEBIAN_UI_LOCATION)" ] ; then
-        echo "openems.ui exists. Skipping common_build_ui."
-    else
-        mkdir -p "$DEBIAN_UI_LOCATION"
-        echo "openems.ui does not exist. Building common_build_ui."
-        common_build_ui
-        cp -R ui/target/* "$DEBIAN_UI_LOCATION"
-    fi
-
-    echo "## Emptying Changelog"
-    echo '[]' > $DEBIAN_UI_LOCATION/assets/json/changelog.json
 }
 
 build_deb() {

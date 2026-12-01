@@ -213,18 +213,6 @@ update_bndrun EdgeApp 'io.openems.edge' 'io.openems.edge.application'
 update_bndrun BackendApp 'io.openems.backend' 'io.openems.backend.application'
 update_bndrun BackendEdgeApp 'io.openems.backend' 'io.openems.backend.edge.application'
 
-# Build + test UI
-echo "#"
-echo "# building UI project"
-
-cd ui
-npm install
-node_modules/.bin/ng lint --fix
-node_modules/.bin/tsc
-node_modules/.bin/tsc-strict
-node_modules/.bin/ng build -c "openems,openems-backend-prod,prod"
-npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI
-cd ..
-
+# 本仓库已移除 ui/ 目录（前端自研，独立仓库），此处不再执行前端 lint/构建/测试
 echo
 echo "Finished"

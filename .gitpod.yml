@@ -16,11 +16,6 @@ tasks:
       -Dfelix.cm.dir=$(pwd)/tools/gitpod/openems-edge/config.d
       -Dopenems.data.dir=$(pwd)/tools/gitpod/openems-edge/data
       -jar build/openems-edge.jar
-  - init: cd ui && npm install
-    command: ng serve 
-      -c openems-gitpod
-      --host 0.0.0.0
-      --disable-host-check
   - init: |
       mkdir -p /workspace/odoo
       cd /workspace/odoo
@@ -36,10 +31,6 @@ tasks:
     command: odoo -d prod --addons-path=/workspace/odoo/addons-enabled -i base,partner_firstname,web_m2x_options,stock,openems
 
 ports:
-  - name: OpenEMS UI
-    description: OpenEMS User-Interface. Login admin:admin
-    port: 4200
-    onOpen: open-browser 
   - name: OpenEMS Backend - Odoo. Login admin:admin
     description: Odoo - Open Source ERP und CRM
     port: 8069

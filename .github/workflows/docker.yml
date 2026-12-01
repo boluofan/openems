@@ -15,16 +15,12 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        image: [edge, backend, ui-edge, ui-backend, backend-edge]
+        image: [edge, backend, backend-edge]
         include:
           - image: edge
             dockerfile: tools/docker/edge/Dockerfile
-          - image: ui-edge
-            dockerfile: tools/docker/ui/Dockerfile.edge
           - image: backend
             dockerfile: tools/docker/backend/Dockerfile
-          - image: ui-backend
-            dockerfile: tools/docker/ui/Dockerfile.backend
           - image: backend-edge
             dockerfile: tools/docker/backend-edge/Dockerfile
     permissions:
