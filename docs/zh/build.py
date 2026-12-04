@@ -26,6 +26,8 @@ DOCS = [
     ("07-code-reading-map.md", "07 代码阅读地图"),
     ("08-license-and-commercial.md", "08 开源协议与商用合规"),
     ("09-commercial-baseline.md", "09 商用落地与基线选择"),
+    ("10-custom-ui-and-auth.md", "10 自研前端与登录授权"),
+    ("11-development-plan.md", "11 项目开发计划"),
 ]
 
 

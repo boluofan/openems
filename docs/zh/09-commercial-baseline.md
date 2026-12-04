@@ -100,6 +100,8 @@ UI 通过 WebSocket 连 Edge 的 `Controller.Api.Websocket`（默认 8085）或 
 | 组件元数据 | `GetChannelsValues` / `ComponentJsonApi` |
 
 > 好处：这套 JSON-RPC 协议是**上游的稳定对外契约**（Backend 与 Edge 之间也用它），比 UI 的 TypeScript 内部结构稳定得多，你自研前端反而更容易长期维护。
+>
+> 本节只列"要覆盖哪些能力"。本项目已按此落地了双前端（现场端 + 云端）、协议客户端与登录授权方案，**详见 [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md)**。
 
 ---
 
