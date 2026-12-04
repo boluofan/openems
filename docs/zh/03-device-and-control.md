@@ -1,6 +1,7 @@
 # 03 · 设备接入与控制业务
 
 > 这一篇回答两个问题：**设备数据怎么变成通道值**，**控制器的意图怎么变成设备动作**。
+> **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[Nature](./00-技术名词说明.md#Nature) · [SymmetricEss](./00-技术名词说明.md#SymmetricEss) · [ManagedSymmetricEss](./00-技术名词说明.md#ManagedSymmetricEss) · [ElectricityMeter](./00-技术名词说明.md#ElectricityMeter) · [Evcs](./00-技术名词说明.md#Evcs) · [ESS](./00-技术名词说明.md#ESS) · [SoC](./00-技术名词说明.md#SoC) · [有功功率](./00-技术名词说明.md#有功功率) · [Modbus](./00-技术名词说明.md#Modbus) · [Controller](./00-技术名词说明.md#Controller) · [Balancing](./00-技术名词说明.md#Balancing) · [EssPower](./00-技术名词说明.md#EssPower) · [充电会话](./00-技术名词说明.md#充电会话) · [instanceof 陷阱](./00-技术名词说明.md#instanceof 陷阱) · [消纳](./00-技术名词说明.md#消纳)
 
 ## 1. Nature 体系：设备能力的"接口分类学"
 

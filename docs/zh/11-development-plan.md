@@ -3,6 +3,7 @@
 > 本篇承接 [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md)。第 10 篇回答"做成什么样"，本篇回答"按什么顺序做、每步交付什么、做到什么程度算完成"。
 >
 > 计划覆盖**三条工作线**：老平台（充电运营平台）后端、OpenEMS 后端（本项目二开分支）、自研前端仓库 `sl-ems-frontend`。前端骨架与 mock 模式（P0）已完成，本篇从 P1 开始展开。
+> **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[S0~S6](./00-技术名词说明.md#S0~S6) · [三线并行](./00-技术名词说明.md#三线并行) · [契约冻结](./00-技术名词说明.md#契约冻结) · [edge-console](./00-技术名词说明.md#edge-console) · [mock 模式](./00-技术名词说明.md#mock 模式) · [JWT](./00-技术名词说明.md#JWT) · [service.ranking](./00-技术名词说明.md#service.ranking) · [UNSATISFIED](./00-技术名词说明.md#UNSATISFIED) · [JDK](./00-技术名词说明.md#JDK) · [assembleEdge](./00-技术名词说明.md#assembleEdge) · [resolve.EdgeApp](./00-技术名词说明.md#resolve.EdgeApp) · [pnpm](./00-技术名词说明.md#pnpm)
 
 ## 0. 一页看懂整体计划
 

@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 DOCS = [
     ("README.md", "总览与阅读路线"),
+    ("00-技术名词说明.md", "00 技术名词说明"),
     ("01-architecture-overview.md", "01 系统架构总览"),
     ("02-edge-runtime.md", "02 Edge 运行时"),
     ("03-device-and-control.md", "03 设备接入与控制"),
@@ -50,7 +51,11 @@ def inline(text: str) -> str:
             parts.append("<strong>%s</strong>" % esc(token[2:-2]))
         else:
             label, url = re.match(r"\[([^\]]+)\]\(([^)]+)\)", token).groups()
-            if url.endswith(".md"):
+            if ".md#" in url:
+                # 跨文档锚点跳转：./00-技术名词说明.md#ESS -> #doc-ESS
+                anchor = url.split("#", 1)[1]
+                url = "#doc-" + re.sub(r"[^0-9a-zA-Z\u4e00-\u9fff]+", "-", anchor)[:40]
+            elif url.endswith(".md"):
                 url = "#" + os.path.basename(url)[:-3]
             parts.append('<a href="%s">%s</a>' % (esc(url), esc(label)))
         pos = m.end()
@@ -126,14 +131,16 @@ def convert(md_path: str) -> str:
             i += 1
             continue
 
-        # 引用
+        # 引用：按原 markdown 的每一行列成独立段落，避免多行挤成一段
         if stripped.startswith(">"):
             flush_para()
             buf = []
             while i < len(lines) and lines[i].strip().startswith(">"):
                 buf.append(lines[i].strip().lstrip(">").strip())
                 i += 1
-            out.append("<blockquote>%s</blockquote>" % inline(" ".join(buf)))
+            out.append("<blockquote>%s</blockquote>" % "".join(
+                "<p>%s</p>" % inline(line) for line in buf if line
+            ))
             continue
 
         # 列表

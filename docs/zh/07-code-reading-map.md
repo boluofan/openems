@@ -1,6 +1,7 @@
 # 07 · 代码阅读地图
 
 > 不按目录从头读（5654 个 Java 文件，读不完），按**目标**找入口。
+> **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[Cycle](./00-技术名词说明.md#Cycle) · [Channel](./00-技术名词说明.md#Channel) · [Nature](./00-技术名词说明.md#Nature) · [ESS](./00-技术名词说明.md#ESS) · [EVCS](./00-技术名词说明.md#Evcs) · [SoC](./00-技术名词说明.md#SoC) · [TOU](./00-技术名词说明.md#TOU) · [GOC](./00-技术名词说明.md#GOC) · [OSGi](./00-技术名词说明.md#OSGi) · [bundle](./00-技术名词说明.md#bundle) · [Modbus](./00-技术名词说明.md#Modbus) · [Webconsole](./00-技术名词说明.md#Webconsole)
 
 ## 1. 目录速查
 

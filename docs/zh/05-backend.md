@@ -1,6 +1,7 @@
 # 05 · Backend 与云端业务
 
 > Backend 的定位不是"控制者"，而是**接入网关 + 数据仓库 + 消息路由**。它从不参与实时控制。
+> **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[Backend](./00-技术名词说明.md#Backend) · [两段式握手](./00-技术名词说明.md#两段式握手) · [apikey](./00-技术名词说明.md#apikey) · [JWT](./00-技术名词说明.md#JWT) · [edgeId](./00-技术名词说明.md#edgeId) · [Edge Manager](./00-技术名词说明.md#Edge Manager) · [Metadata](./00-技术名词说明.md#Metadata) · [Timedata](./00-技术名词说明.md#Timedata) · [InfluxDB](./00-技术名词说明.md#InfluxDB) · [timestampedData](./00-技术名词说明.md#timestampedData) · [断线补发](./00-技术名词说明.md#断线补发) · [Alerting](./00-技术名词说明.md#Alerting) · [多租户 SaaS](./00-技术名词说明.md#多租户 SaaS) · [B2B 接口](./00-技术名词说明.md#B2B 接口)
 
 ## 1. Backend 组成全景
 

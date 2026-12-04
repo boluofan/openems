@@ -79,6 +79,7 @@
     <div class="brand">OpenEMS 架构与业务</div>
     <div class="sub">中文导读 · 43 张流程图</div>
     <a href="#README">总览与阅读路线</a>
+<a href="#00-技术名词说明">00 技术名词说明</a>
 <a href="#01-architecture-overview">01 系统架构总览</a>
 <a href="#02-edge-runtime">02 Edge 运行时</a>
 <a href="#03-device-and-control">03 设备接入与控制</a>
@@ -93,9 +94,9 @@
   </aside>
   <main>
     <section id="README"><div class="doc-title">总览与阅读路线<span class="file">README.md</span></div><h1 id="doc-OpenEMS-架构与业务逻辑文档-中文-">OpenEMS 架构与业务逻辑文档（中文）</h1>
-<blockquote>面向"想读懂这个项目"的开发者：先看架构，再看运行时机制，最后按业务流程逐条对照代码。 所有图表使用 Mermaid，GitHub / GitLab / VS Code / IntelliJ（装 Mermaid 插件）均可直接渲染。</blockquote>
+<blockquote><p>面向"想读懂这个项目"的开发者：先看架构，再看运行时机制，最后按业务流程逐条对照代码。</p><p>所有图表使用 Mermaid，GitHub / GitLab / VS Code / IntelliJ（装 Mermaid 插件）均可直接渲染。</p></blockquote>
 <h2 id="doc-文档索引">文档索引</h2>
-<div class="table-wrap"><table><thead><tr><th>序号</th><th>文档</th><th>内容</th><th>适合谁</th></tr></thead><tbody><tr><td>01</td><td><a href="#01-architecture-overview">系统架构总览</a></td><td>三端拓扑、模块分层、通信方式、数据流全景</td><td>所有人，先读这篇</td></tr><tr><td>02</td><td><a href="#02-edge-runtime">Edge 运行时与组件模型</a></td><td>OSGi 组件、1 秒 Cycle 时序、Channel 双缓冲、Scheduler</td><td>改 Edge 代码的人</td></tr><tr><td>03</td><td><a href="#03-device-and-control">设备接入与控制业务</a></td><td>Nature 体系、Modbus 读写时序、ESS 功率分配、状态机、EVCS 会话</td><td>做设备驱动/控制器的人</td></tr><tr><td>04</td><td><a href="#04-energy-scheduling">能源调度与电价预测</a></td><td>遗传算法优化、TOU 电价、预测器、控制器如何执行调度</td><td>做能量管理算法的人</td></tr><tr><td>05</td><td><a href="#05-backend">Backend 与云端业务</a></td><td>Edge 上线握手、数据入库、UI/B2B 接口、Metadata、告警</td><td>做云端/运维的人</td></tr><tr><td>06</td><td><a href="#06-ui-and-scenarios">UI 前端与端到端场景</a></td><td>上游 UI 的行为契约（Angular 数据流、实时/历史/配置三条链路）、5 个完整业务场景</td><td>做自研前端/联调的人（<code>ui/</code> 已删除，本篇仅描述协议行为）</td></tr><tr><td>07</td><td><a href="#07-code-reading-map">代码阅读地图</a></td><td>按目标查目录、按链路查入口、常见改造任务的动手路径</td><td>准备动手改代码的人</td></tr><tr><td>08</td><td><a href="#08-license-and-commercial">开源协议与商用合规</a></td><td>双许可边界、EPL/AGPL 逐条对照、二开闭源路径、合规清单、<strong>eastron 移除记录与自写驱动指引</strong></td><td>要拿它做产品的厂商</td></tr><tr><td>09</td><td><a href="#09-commercial-baseline">商用落地与基线选择</a></td><td>闭源边界、残留义务、JDK 路线、分支与 tag 选择</td><td>已经决定要做产品的团队</td></tr><tr><td>10</td><td><a href="#10-custom-ui-and-auth">自研前端与登录授权方案</a></td><td>双前端架构、双连接抽象、菜单免登 + 独立登录页、用户体系与权限模型、部署与合规边界</td><td>做前端 / 做登录对接 / 定部署方案的人</td></tr><tr><td>11</td><td><a href="#11-development-plan">项目开发计划</a></td><td>开发方向与原则、三线并行策略、S0~S6 阶段拆分（任务/交付物/验收标准）、依赖图、风险登记册</td><td>要动手排期与执行开发的人</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>序号</th><th>文档</th><th>内容</th><th>适合谁</th></tr></thead><tbody><tr><td>00</td><td><a href="#00-技术名词说明">技术名词说明</a></td><td>全部专业术语统一汇总：是什么 + 在 OpenEMS 里干什么，可按 <code>Ctrl+F</code> 搜索、从任意文档点击跳转</td><td>所有人，<strong>按需检索</strong></td></tr><tr><td>01</td><td><a href="#01-architecture-overview">系统架构总览</a></td><td>三端拓扑、模块分层、通信方式、数据流全景</td><td>所有人，先读这篇</td></tr><tr><td>02</td><td><a href="#02-edge-runtime">Edge 运行时与组件模型</a></td><td>OSGi 组件、1 秒 Cycle 时序、Channel 双缓冲、Scheduler</td><td>改 Edge 代码的人</td></tr><tr><td>03</td><td><a href="#03-device-and-control">设备接入与控制业务</a></td><td>Nature 体系、Modbus 读写时序、ESS 功率分配、状态机、EVCS 会话</td><td>做设备驱动/控制器的人</td></tr><tr><td>04</td><td><a href="#04-energy-scheduling">能源调度与电价预测</a></td><td>遗传算法优化、TOU 电价、预测器、控制器如何执行调度</td><td>做能量管理算法的人</td></tr><tr><td>05</td><td><a href="#05-backend">Backend 与云端业务</a></td><td>Edge 上线握手、数据入库、UI/B2B 接口、Metadata、告警</td><td>做云端/运维的人</td></tr><tr><td>06</td><td><a href="#06-ui-and-scenarios">UI 前端与端到端场景</a></td><td>上游 UI 的行为契约（Angular 数据流、实时/历史/配置三条链路）、5 个完整业务场景</td><td>做自研前端/联调的人（<code>ui/</code> 已删除，本篇仅描述协议行为）</td></tr><tr><td>07</td><td><a href="#07-code-reading-map">代码阅读地图</a></td><td>按目标查目录、按链路查入口、常见改造任务的动手路径</td><td>准备动手改代码的人</td></tr><tr><td>08</td><td><a href="#08-license-and-commercial">开源协议与商用合规</a></td><td>双许可边界、EPL/AGPL 逐条对照、二开闭源路径、合规清单、<strong>eastron 移除记录与自写驱动指引</strong></td><td>要拿它做产品的厂商</td></tr><tr><td>09</td><td><a href="#09-commercial-baseline">商用落地与基线选择</a></td><td>闭源边界、残留义务、JDK 路线、分支与 tag 选择</td><td>已经决定要做产品的团队</td></tr><tr><td>10</td><td><a href="#10-custom-ui-and-auth">自研前端与登录授权方案</a></td><td>双前端架构、双连接抽象、菜单免登 + 独立登录页、用户体系与权限模型、部署与合规边界</td><td>做前端 / 做登录对接 / 定部署方案的人</td></tr><tr><td>11</td><td><a href="#11-development-plan">项目开发计划</a></td><td>开发方向与原则、三线并行策略、S0~S6 阶段拆分（任务/交付物/验收标准）、依赖图、风险登记册</td><td>要动手排期与执行开发的人</td></tr></tbody></table></div>
 <h2 id="doc-一句话理解这个项目">一句话理解这个项目</h2>
 <p>OpenEMS 是<strong>一套用 Java 写的、以 1 秒为节拍的工业控制系统</strong>，只不过它控制的是"电"：</p>
 <ul><li>每个设备（电表、逆变器、电池、充电桩）被抽象成一个 OSGi 组件，对外只暴露<strong>通道（Channel）</strong>；</li><li>采集与控制都发生在每 1 秒一次的 <strong>Cycle</strong> 里：先刷新输入通道 → 让各控制器算 → 再写回设备；</li><li>控制器之间<strong>不直接调用</strong>，全靠读写通道 + 调度顺序解耦；</li><li>云端只是"汇集 + 存储 + 转发"，真正的实时控制永远在本地 Edge 完成（断网也能跑）。</li></ul>
@@ -111,7 +112,8 @@
 <p>能源调度优化（遗传算法）在<strong>后台线程</strong>每 15 分钟算一次未来 1~2 天的计划，结果写进每个控制器的 <code>EnergyScheduleHandler</code>；控制器在每秒的 <code>run()</code> 里只做一件事：查"当前这个 15 分钟该干什么"并执行。</p>
 <h2 id="doc-推荐阅读顺序">推荐阅读顺序</h2>
 <div class="diagram"><pre class="mermaid">flowchart LR
-    A["01 架构总览&lt;br/&gt;建立全局地图"] --&gt; B["02 Edge 运行时&lt;br/&gt;理解节拍与通道"]
+    Z["00 技术名词&lt;br/&gt;术语不懂先查"] --&gt; A["01 架构总览&lt;br/&gt;建立全局地图"]
+    A --&gt; B["02 Edge 运行时&lt;br/&gt;理解节拍与通道"]
     B --&gt; C["03 设备与控制&lt;br/&gt;看懂一条控制链"]
     C --&gt; D["04 能源调度&lt;br/&gt;看懂优化在算什么"]
     D --&gt; E["05 Backend&lt;br/&gt;看懂数据怎么上云"]
@@ -123,16 +125,570 @@
     J --&gt; K["11 开发计划&lt;br/&gt;排期并执行"]</pre></div>
 <h2 id="doc-如何查看">如何查看</h2>
 <div class="table-wrap"><table><thead><tr><th>方式</th><th>步骤</th><th>说明</th></tr></thead><tbody><tr><td><strong>推荐：单页 HTML</strong></td><td>直接双击打开 <code>docs/zh/index.html</code></td><td>已内联 Mermaid 运行库，<strong>完全离线可用</strong>，左侧带目录导航</td></tr><tr><td>IDE 内阅读</td><td>VS Code 装 "Markdown Preview Mermaid Support"，或 IntelliJ 装 Mermaid 插件，打开任意 <code>.md</code></td><td>适合边读边改</td></tr><tr><td>代码托管平台</td><td>推到 GitHub/GitLab 后直接浏览</td><td>平台原生渲染 Mermaid</td></tr><tr><td>重新生成 HTML</td><td><code>cd docs/zh &amp;&amp; python build.py</code></td><td>改了 md 后执行；缺 Mermaid 库会自动下载</td></tr></tbody></table></div>
-<blockquote><code>index.html</code> 由 <code>build.py</code> 从本目录的 markdown 生成，属于构建产物。若要长期维护，<strong>以 `.md` 为准</strong>，改完重新生成即可。</blockquote>
+<blockquote><p><code>index.html</code> 由 <code>build.py</code> 从本目录的 markdown 生成，属于构建产物。若要长期维护，<strong>以 `.md` 为准</strong>，改完重新生成即可。</p></blockquote>
 <h2 id="doc-关于图表约定">关于图表约定</h2>
 <div class="table-wrap"><table><thead><tr><th>图类型</th><th>用途</th><th>本篇中的例子</th></tr></thead><tbody><tr><td><code>flowchart</code></td><td>业务流程、决策分支、模块依赖</td><td>控制链路、优化输入装配</td></tr><tr><td><code>sequenceDiagram</code></td><td>跨组件/跨进程的调用顺序</td><td>Cycle、Modbus 读写、Edge 上线</td></tr><tr><td><code>stateDiagram-v2</code></td><td>状态机（ESS 启停、充电会话、UI 认证）</td><td>ESS 对称系统状态机</td></tr><tr><td><code>graph</code></td><td>部署拓扑、分层结构</td><td>三端部署图</td></tr></tbody></table></div>
-<blockquote>说明：本文档是<strong>代码导读</strong>，不替代官方 Antora 文档（<code>doc/</code>）。文中路径均相对仓库根目录，行号可能随版本变动，以类名为准。</blockquote></section>
+<blockquote><p>说明：本文档是<strong>代码导读</strong>，不替代官方 Antora 文档（<code>doc/</code>）。文中路径均相对仓库根目录，行号可能随版本变动，以类名为准。</p></blockquote></section>
+<section id="00-技术名词说明"><div class="doc-title">00 技术名词说明<span class="file">00-技术名词说明.md</span></div><h1 id="doc-00-技术名词说明-术语速查表-">00 · 技术名词说明（术语速查表）</h1>
+<blockquote><p><strong>功能概述</strong>：本篇把 01~11 篇的术语统一汇总，每条按"是什么 + 在 OpenEMS 里干什么"解释，不堆概念。</p></blockquote>
+<h2 id="doc-怎么用这份表">怎么用这份表</h2>
+<ol><li><strong>搜索</strong>：在浏览器里按 <code>Ctrl+F</code> 输入术语名、缩写或中文名即可定位；本页在 <code>index.html</code> 里全文可搜。</li><li><strong>跳转</strong>：其他文档里带下划线的术语可直接点击，跳到本页对应词条；每个词条末尾的"出处"可跳回原文继续读。</li><li><strong>顺序</strong>：第一次读建议先看 <a href="#doc-一-系统与部署">一、系统与部署</a> 和 <a href="#doc-三-设备与-Nature">三、设备与 Nature</a>，这两组是理解整个项目的钥匙。</li></ol>
+<h2 id="doc-术语地图">术语地图</h2>
+<div class="diagram"><pre class="mermaid">flowchart TB
+    subgraph A["① 系统与部署"]
+        A1["Edge 现场&lt;br/&gt;Backend 云端&lt;br/&gt;UI 前端"]
+    end
+    subgraph B["② 运行时"]
+        B1["OSGi / Felix / bundle&lt;br/&gt;Cycle / Channel / Scheduler"]
+    end
+    subgraph C["③ 设备接入"]
+        C1["Nature 能力接口&lt;br/&gt;ESS / Meter / EVCS"]
+    end
+    subgraph D["④ 控制与调度"]
+        D1["Balancing / 削峰&lt;br/&gt;遗传算法 / TOU / 预测"]
+    end
+    subgraph E["⑤ 支撑层"]
+        E1["Modbus / JSON-RPC&lt;br/&gt;InfluxDB / 登录授权 / 合规"]
+    end
+    A --&gt; B --&gt; C --&gt; D --&gt; E</pre></div>
+<blockquote><p>一句话主线：<strong>Edge</strong> 每秒在一个 <strong>Cycle</strong> 里读写 <strong>Channel</strong>，通过 <strong>Nature</strong> 接口操控 <strong>ESS / 电表 / 充电桩</strong>；<strong>Scheduler</strong> 决定控制器顺序，复杂的优化在后台算好计划再交给控制器执行；<strong>Backend</strong> 只负责收数据和转指令。</p></blockquote>
+<hr/>
+<h2 id="doc-一-系统与部署">一、系统与部署</h2>
+<h3 id="doc-Edge">Edge</h3>
+<p><strong>OpenEMS Edge，现场控制器。</strong> 装在工控机/嵌入式设备上的 Java 进程，负责采集设备、执行控制算法，<strong>断网也能继续控制</strong>——相当于充电站里那台"本地主控柜"，比云平台更靠近设备。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Backend">Backend</h3>
+<p><strong>OpenEMS Backend，云端服务。</strong> 跑在服务器 JVM 里，只做<strong>汇集多站点数据、存历史、转发指令、告警</strong>，从不参与实时控制——相当于充电运营云平台。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-UI">UI</h3>
+<p><strong>User Interface，用户界面。</strong> 上游那份 Angular UI 因 AGPL-3.0 已整体删除，本项目改为<strong>自研双前端</strong>（现场配置端 + 云平台管理端）。</p>
+<blockquote><p>出处：<a href="#06-ui-and-scenarios">06 UI 前端与端到端场景</a> · <a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-三端拓扑">三端拓扑</h3>
+<p>Edge（现场）、Backend（云端）、UI（浏览器）三方组成的整体架构。核心取舍：<strong>实时控制在 Edge，云端只做监控</strong>。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a></p></blockquote>
+<h3 id="doc-分层解耦">分层解耦</h3>
+<p>把"现场实时控制"和"云端集中监控"彻底分开的设计。好处是断网时现场照常运行，云端故障不影响充电/储能业务。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a></p></blockquote>
+<hr/>
+<h2 id="doc-二-运行时与组件模型">二、运行时与组件模型</h2>
+<h3 id="doc-OSGi">OSGi</h3>
+<p><strong>Open Service Gateway Initiative，Java 模块化规范。</strong> 不是一门语言，而是一套规定"模块怎么打包、怎么加载、怎么互相调用"的规则（类似 Servlet 规范、JPMS）。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Apache-Felix">Apache Felix</h3>
+<p>OSGi 规范的<strong>具体实现</strong>，真正加载 bundle、管理组件生命周期的运行时容器。类比 Spring 的 IoC 容器。Edge 用的是 Felix 7.0.5。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-SCR">SCR</h3>
+<p><strong>Declarative Services，声明式服务。</strong> OSGi 的组件编程模型，解释 <code>@Component</code> / <code>@Reference</code> / <code>@Activate</code> 这些注解——"服务注入"就是它做的。类比 Spring 的注解体系。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-bundle">bundle</h3>
+<p>OSGi 的部署单元，本质是 <strong>JAR + MANIFEST.MF</strong>，有独立 ClassLoader。一个设备驱动、一个控制器通常就是一个 bundle。类比按功能拆开的插件包。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-OSGi-Service">OSGi Service</h3>
+<p>注册到 Felix 运行时里的接口实例。消费者按"接口名 + 属性"去取，拿到的是活的对象。类比 Spring Bean，但能在运行时动态装卸。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Component-注解">Component 注解</h3>
+<p><code>@Component(name=..., immediate=true, configurationPolicy=REQUIRE)</code>：声明一个 OSGi 组件。<code>name</code> 是兼容性契约不能改；<code>immediate=true</code> 表示配置一到就激活。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Designate-注解">Designate 注解</h3>
+<p><code>@Designate(ocd=Config.class, factory=true)</code>：把配置接口绑到组件上。<code>factory=true</code> 是<strong>配置工厂</strong>——同一个类能按不同 Component-ID 跑出多个实例（meter0、meter1…）。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Reference-注解">Reference 注解</h3>
+<p><code>@Reference(target="(&amp;(id=meter0)(enabled=true))")</code>：按属性过滤器注入依赖组件。<code>target</code> 是 LDAP 过滤器；找不到依赖时组件就不激活（UNSATISFIED）。类比 <code>@Autowired</code> + <code>@Qualifier</code>。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Activate-注解">Activate 注解</h3>
+<p><code>@Activate</code> / <code>@Deactivate</code>：组件激活与关闭时的回调。类比 <code>@PostConstruct</code> / <code>@PreDestroy</code>。激活时别做耗时操作，否则拖慢Cycle。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-ConfigAdmin">ConfigAdmin</h3>
+<p>OSGi 标准服务，读取 <code>/etc/openems.d/*.config</code> 来<strong>动态创建/重建设备实例</strong>。改配置文件 → 组件重建，不用重启进程。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-FileInstall">FileInstall</h3>
+<p>OSGi 标准服务之一，监听配置文件目录的变化，配合 ConfigAdmin 实现"改配置即生效"。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Webconsole">Webconsole</h3>
+<p>Felix 的运行时管理界面（<code>:8080/system/console</code>），能看组件状态、改配置、看 bundle。类比 Spring Boot Actuator。排障"配了但没起来"时第一个该去的地方。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-Cycle">Cycle</h3>
+<p><strong>Edge 的心跳，默认每秒一次。</strong> <code>CycleWorker</code> 每 1000ms 触发一轮：刷新输入 → 控制器计算 → 写回设备。所有组件挂在这几个固定阶段上，顺序可预测，这是它能做"PLC 级控制"的根本。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-CycleWorker">CycleWorker</h3>
+<p>真正跑循环的线程，继承 <code>AbstractWorker</code>，每 1000ms 执行一次 <code>forever()</code>。"1 秒里到底发生什么"就在这个方法里。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-EventAdmin">EventAdmin</h3>
+<p>OSGi 事件总线，<strong>同步派发</strong>——谁监听谁就在当前线程执行。Cycle 的各阶段（BEFORE_PROCESS_IMAGE → AFTER_WRITE）就是靠它通知各组件。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-ComponentManager">ComponentManager</h3>
+<p>所有组件的"户籍科"/注册表，提供 <code>getComponent(id)</code>、<code>getEnabledComponentsOfType(type)</code> 等查找服务。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Channel">Channel</h3>
+<p><strong>通道，组件间唯一的数据总线。</strong> 可以理解为充电桩里的一个"测点/寄存器值"：电表有功功率、电池 SOC、充电桩状态都是 Channel。控制器只读写 Channel，永远不知道对面是 Modbus 还是 MQTT。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-双缓冲">双缓冲</h3>
+<p>Channel 内部有两个值：<code>nextValue</code>（本周期刚写入）和 <code>processImage</code>（当前生效快照）。这样控制器读到的都是同一时刻的一致数据，不会"读到一半被更新"。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-nextValue">nextValue</h3>
+<p>用 <code>channel.setNextValue(v)</code> 写入的"下一值"，本周期内可见，等 <code>nextProcessImage()</code> 后才变成当前值。桥接解码寄存器时用它。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-processImage">processImage</h3>
+<p><code>channel.nextProcessImage()</code>：把 nextValue 提升为当前值，全系统统一在这一刻切换快照。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-value">value</h3>
+<p><code>channel.value()</code>：读当前生效值。控制器在 <code>run()</code> 里读到的都是同一时刻快照。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-setNextWrite">setNextWrite</h3>
+<p><code>channel.setNextWrite(v)</code>：控制器写"请求值"，桥接在 EXECUTE_WRITE 阶段才真正下发到设备。<strong>不直接写设备</strong>是所有控制器解耦的关键。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-ChannelId">ChannelId</h3>
+<p>通道的枚举标识，如 <code>ACTIVE_POWER</code>、<code>SOC</code>。定义在 nature 接口的 <code>enum ChannelId</code> 里，是全系统共用的数据字典。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-Doc">Doc</h3>
+<p><strong>通道元数据</strong>：类型、单位、访问模式、持久化优先级。UI 看到 Doc 就知道该显示成 W 还是 %，持久化引擎按优先级决定要不要入库——<strong>上层全靠元数据驱动，不认识具体驱动</strong>。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a> · <a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-StateChannel">StateChannel</h3>
+<p>值为 <code>Level</code> 枚举的特殊 Channel，组件异常都从这里暴露，最终汇总到 <code>_sum/State</code>。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Level">Level</h3>
+<p>状态等级枚举：<code>OK / INFO / WARNING / FAULT</code>。决定 UI 告警灯的级别，故障排查先看它。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-Stale">Stale</h3>
+<p>"过期"状态：通道超过 3 个周期未更新或通信失败时置位，防止用旧数据做控制决策。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-Sum-组件">Sum 组件</h3>
+<p>全局汇总组件，汇总总功率、总 SOC、总购电等，供控制器使用。相当于整个站点的"总表"。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc--sum-State">_sum/State</h3>
+<p>全站聚合状态通道，UI 顶部那盏系统状态灯就是它。变 FAULT 说明有组件报故障。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a> · <a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-Scheduler">Scheduler</h3>
+<p><strong>调度器，决定控制器的执行顺序。</strong> 控制器之间不直接调用，顺序即"隐式耦合"——削峰在前、限值在后，安全类控制器放最后有否决权。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-FixedOrder">FixedOrder</h3>
+<p>手工指定控制器 ID 顺序的调度器，生产环境推荐。开发调试可用 <code>AllAlphabetically</code>（按字母序）。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-run">run</h3>
+<p><code>controller.run()</code>：控制器每周期的执行入口——读 Channel → 算 → 写 <code>setNextWrite</code>。要求毫秒级完成，超过 10ms 的重活挪到 Worker。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-Worker">Worker</h3>
+<p>独立于 Cycle 的线程，放重计算/异步任务（如 HTTP 请求、预测计算），避免阻塞 1 秒节拍。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-OpenemsComponent">OpenemsComponent</h3>
+<p>所有组件的根接口，提供 <code>id()</code> / <code>channels()</code> / <code>isEnabled()</code>。实现类通常继承 <code>AbstractOpenemsComponent</code>。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a> · <a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-UNSATISFIED">UNSATISFIED</h3>
+<p>OSGi 组件状态：依赖没配齐、未满足。UI 上表现为"组件未运行"，排障先看 <code>@Reference</code> 的 target 是否匹配。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<h3 id="doc-bnd">bnd</h3>
+<p>OSGi bundle 的<strong>构建工具</strong>（不是运行时）。从 <code>bnd.bnd</code> 生成 <code>MANIFEST.MF</code>，解析依赖，还负责把 bundle 装配成可执行镜像。类比 Gradle + Spring Boot 插件，但职责更重。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a></p></blockquote>
+<hr/>
+<h2 id="doc-三-设备与-Nature">三、设备与 Nature</h2>
+<h3 id="doc-Nature">Nature</h3>
+<p><strong>能力契约，本项目的核心概念。</strong> 按"能干什么"而不是"什么品牌"给设备分类。控制器只面向 Nature 编程，驱动负责把具体协议翻译成 Nature 要求的 Channel——所以<strong>加新设备只需新建 bundle 实现已有 Nature，不改既有代码</strong>。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-SymmetricEss">SymmetricEss</h3>
+<p>三相对称储能接口，提供 <code>SOC</code>、<code>CAPACITY</code>、<code>ACTIVE_POWER</code> 等只读通道。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-AsymmetricEss">AsymmetricEss</h3>
+<p>三相独立可控的储能接口（继承 SymmetricEss），用于分相功率分配。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-ManagedSymmetricEss">ManagedSymmetricEss</h3>
+<p><strong>可被调度充放电的储能接口。</strong> 在 SymmetricEss 基础上增加 <code>applyPower</code> / <code>setActivePowerEquals</code> 等写入口和 <code>ALLOWED_CHARGE_POWER</code> 等能力上限。控制器通过它"指挥"电池。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-ManagedAsymmetricEss">ManagedAsymmetricEss</h3>
+<p>可调度且三相独立的储能接口，用于分相功率分配场景。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-ElectricityMeter">ElectricityMeter</h3>
+<p><strong>电表接口。</strong> 提供 <code>getActivePower()</code>、各相电压电流。充电桩开发者可类比电表测量点——它是防逆流、需量管理、Balancing 的数据来源。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-Battery">Battery</h3>
+<p>电池本体接口，提供电压、温度、SOC 等原始数据。注意它和 ESS 的区别：<strong>Battery 只是电池，ESS 是电池 + 逆变器组成的完整可调度单元</strong>。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-BatteryInverter">BatteryInverter</h3>
+<p>电池逆变器接口，把电池直流电变成交流电。与 Battery 组合成 ESS Generic。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-Evcs">Evcs</h3>
+<p><strong>Electric Vehicle Charging Station，充电桩。</strong> 你最熟悉的领域。提供 <code>STATUS</code>、<code>ENERGY_SESSION</code>、<code>CHARGE_POWER</code> 等通道，比储能多一层"会话"概念。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-ManagedEvcs">ManagedEvcs</h3>
+<p>可限功率的充电桩接口，提供 <code>setChargePowerLimit()</code>。多桩集群限功率就是靠它下发上限。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-Evse">Evse</h3>
+<p><strong>Electric Vehicle Supply Equipment，供电设备。</strong> 比 EVCS 更细的新一代抽象，继承 ElectricityMeter。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-EssDcCharger">EssDcCharger</h3>
+<p>直流侧充电器接口（如光伏 DC 直连电池），参与 Sum 的发电汇总。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-instanceof-陷阱">instanceof 陷阱</h3>
+<p>判断"是不是 ESS"靠 Java 的 <code>instanceof</code>，但 bnd 生成的 <code>Provide-Capability</code> 和 UI 的 nature 探测<strong>只看显式声明的接口</strong>。所以实现类要把父接口写全（如 <code>implements ManagedSymmetricEss, SymmetricEss, OpenemsComponent</code>），漏写会导致"UI 上看不到它能当 ESS 用"。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<hr/>
+<h2 id="doc-四-ESS-与电力基础">四、ESS 与电力基础</h2>
+<h3 id="doc-ESS">ESS</h3>
+<p><strong>Energy Storage System，储能系统。</strong> 由电池簇 + PCS（变流器）+ BMS 组成的可充放电单元，是 EMS 的核心被控对象。在光储充里充当"枢纽"：光伏多了就充，车要用电就放。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-SoC">SoC</h3>
+<p><strong>State of Charge，荷电状态。</strong> 电池电量百分比（0~100%），相当于电动车的电量表。控制器做充放电决策前必须先读它。</p>
+<blockquote><p>出处：<a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-SoH">SoH</h3>
+<p><strong>State of Health，电池健康度。</strong> 电池老化程度，影响可用容量和功率上限。</p>
+<blockquote><p>出处：<a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-PCS">PCS</h3>
+<p><strong>Power Conversion System，储能变流器。</strong> 做 AC/DC 变换，决定充放电功率和方向。和电池、BMS 一起构成 ESS。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-BMS">BMS</h3>
+<p><strong>Battery Management System，电池管理系统。</strong> 管电芯安全（过压/过温/均衡），并向 EMS 上报当前允许充放电功率。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-逆变器">逆变器</h3>
+<p>把电池/光伏的直流电变成交流电的设备。在 OpenEMS 里由 <code>SymmetricBatteryInverter</code> 等 nature 抽象。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-有功功率">有功功率</h3>
+<p><strong>Active Power，单位 W。</strong> 真正做功的功率。OpenEMS 约定：<strong>负值 = 充电，正值 = 放电</strong>（<code>ACTIVE_POWER</code> 通道）。这是防逆流、需量、Balancing 的关键量。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-无功功率">无功功率</h3>
+<p><strong>Reactive Power，单位 var。</strong> 不直接做功但影响电压/功率因数的功率。优化里作为独立约束处理。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-效率因子">效率因子</h3>
+<p><code>EFFICIENCY_FACTOR = 1.17</code>：充 1 kWh 只能放出约 0.9 kWh，优化算成本时用它折算，避免"纸面套利"。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-消纳">消纳</h3>
+<p>把多余光伏电就地用掉（如加热棒、热泵），而不是低价卖回电网。<code>Io.HeatingElement</code> / <code>Io.HeatPump.SgReady</code> 就是典型消纳控制器。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-SG-Ready">SG-Ready</h3>
+<p>热泵的标准化接口（德国标准），用数字量信号告诉热泵"现在该多用/少用电"，实现光伏消纳。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<hr/>
+<h2 id="doc-五-控制策略">五、控制策略</h2>
+<h3 id="doc-Controller">Controller</h3>
+<p><strong>控制器，每秒被 Scheduler 调用一次。</strong> 读 Channel → 算 → 写 <code>setNextWrite</code>。所有控制算法（Balancing、削峰、TOU）都是 Controller 实现。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-Balancing">Balancing</h3>
+<p><strong>自平衡/零电网交换。</strong> 让电网功率趋近 0：光伏和负荷的波动全部由储能吸收。最常见的默认控制策略。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-PeakShaving">PeakShaving</h3>
+<p><strong>削峰。</strong> 限制从电网取电的最大功率，超过部分由储能放电补足——直接降低需量电费。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-需量管理">需量管理</h3>
+<p>监控一个计费周期内的最大功率（需量），尖峰时让储能放电压低它。和削峰是同一类业务目标。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-GridOptimizedCharge">GridOptimizedCharge</h3>
+<p>电网优化充电控制器，根据电网限值优化充电时机，与 TOU 通过 <code>mode==OFF</code> 互相让位。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-限值类控制器">限值类控制器</h3>
+<p><code>LimitTotalDischarge</code>、<code>FixStateOfCharge</code>、<code>EmergencyCapacityReserve</code>、<code>Limiter14a</code> 等。约束越"硬"越靠后执行，<strong>拥有最终否决权</strong>，防止优化算法把电池用坏或冲破电网限值。</p>
+<blockquote><p>出处：<a href="#02-edge-runtime">02 Edge 运行时</a> · <a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-EssPower">EssPower</h3>
+<p><strong>ESS 功率分配"中间人"。</strong> 把控制器的总设定值按 SOC / 容量 / 权重分给多台 ESS，再经功率约束仲裁后下发。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-PowerDistributionHandler">PowerDistributionHandler</h3>
+<p>功率分配的算法入口，在 <code>BEFORE_WRITE</code> 阶段收集各控制器设定值与 ESS 能力做分配。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-applyPower">applyPower</h3>
+<p><code>applyPower(activePower, reactivePower)</code>：对单台 ESS 下发有功/无功功率的最终接口。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-setActivePowerEqualsWithFilter">setActivePowerEqualsWithFilter</h3>
+<p>带滤波的功率设定入口，优化/TOU 控制器最终都调它。滤波避免设定值每秒抖动。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-充电会话">充电会话</h3>
+<p><strong>Energy Session，一次插枪到拔枪产生一条独立电量记录。</strong> 充电桩运营方最熟的业务概念，<code>ENERGY_SESSION</code> 通道用于计费和报表。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-EvcsCluster">EvcsCluster</h3>
+<p>多桩集群限功率分配器：站点总容量有限时统一分配，先保已在充电的车再起新车，避免所有车同时低功率。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<hr/>
+<h2 id="doc-六-能源调度与电价">六、能源调度与电价</h2>
+<h3 id="doc-能源调度">能源调度</h3>
+<p><strong>离线算、在线用。</strong> 后台线程每 15 分钟用遗传算法算一次未来 1~2 天的充放电计划，控制器每秒只查"当前这个 15 分钟该干什么"并执行。把"想"和"做"分开。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-遗传算法">遗传算法</h3>
+<p><strong>GA = Genetic Algorithm。</strong> 不是线性规划，而是用进化算法搜索"策略序列"，因为约束非线性、目标分段。种群 300、保留最优 + 锦标赛选择、单点变异 + 时段平移。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-Jenetics">Jenetics</h3>
+<p>遗传算法 Java 库，被 <code>io.openems.wrapper</code> 包装成 OSGi bundle 后使用。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-Optimizer">Optimizer</h3>
+<p>优化调度器，决定"何时跑、跑多久、结果何时发布"。状态机：<code>INACTIVE → REOPTIMIZING_CURRENT → OPTIMIZING_FUTURE → OPTIMIZED</code>。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-Simulator">Simulator</h3>
+<p>遗传算法引擎，配置种群/变异/交叉，跑 <code>runOptimization()</code>。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-GOC">GOC</h3>
+<p><strong>Global Optimization Context，全局优化上下文。</strong> 一次优化所需的全部输入：预测、电价、ESS、电网上限。由 <code>GocBuilder</code> 装配。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-ESH">ESH</h3>
+<p><strong>Energy Schedule Handler，计划契约。</strong> 优化器与控制器之间的桥梁：<code>applySchedule()</code> 把结果写进各控制器的计划表，控制器用 <code>getCurrentPeriod()</code> 查表。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-Periods">Periods</h3>
+<p>时间片划分：前 6 小时每 15 分钟一格、之后每 1 小时一格，把决策变量从 192 降到约 66，兼顾精度与速度。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-96-点预测">96 点预测</h3>
+<p>15 分钟粒度的 96 点负荷/发电预测曲线，是优化器的核心输入。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-Predictor">Predictor</h3>
+<p>预测器，做负荷/发电预测。<code>PredictorManager</code> 按 <code>predictor_ids</code> 顺序尝试，第一个有数据的生效。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-SimilardayModel">SimilardayModel</h3>
+<p>负荷预测：取同星期几的历史日均，简单稳健、冷启动友好。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-PersistenceModel">PersistenceModel</h3>
+<p>兜底预测："昨天怎么样明天就怎么样"。其他预测器失败时降级到它。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-TOU">TOU</h3>
+<p><strong>Time Of Use，分时电价。</strong> 按峰谷电价调度储能：谷时充电、峰时放电、尖峰放电并压低需量。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<h3 id="doc-TariffManager">TariffManager</h3>
+<p>电价管理器，持有多个电价 provider 并按 <code>tariff_ids</code> 顺序取第一个有数据的，实现降级。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-SpotTariffProvider">SpotTariffProvider</h3>
+<p>新式现货电价 provider，<code>EntsoeSpotTariff</code> / <code>SmardSpotTariff</code> 是数据来源，<code>TouSpotTariffImpl</code> 在现货价上叠加附加费。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-峰谷电价">峰谷电价</h3>
+<p>谷 / 峰 / 尖峰三档电价。调度策略的核心经济信号：谷段便宜充电、峰段放电套利、尖峰兼顾需量。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-Mode">Mode</h3>
+<p><strong>控制器给优化算法的"语义化动作"。</strong> 如 BALANCING、CHARGE_GRID、DISCHARGE_GRID、DELAY_CHARGE 等，组合成策略序列供遗传算法搜索。比直接优化功率数值更稳定。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-当前季度锁定">当前季度锁定</h3>
+<p>优化完成后<strong>第一个周期（当前季度）被锁定不再重算</strong>，避免设定值每秒抖动。只优化未来周期。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<h3 id="doc-甘特图">甘特图</h3>
+<p>把优化计划按时间段画成条形图，在 UI 上展示"未来每个时段做什么"。对应 <code>ScheduleUpdate</code> 通知。</p>
+<blockquote><p>出处：<a href="#04-energy-scheduling">04 能源调度与电价预测</a></p></blockquote>
+<hr/>
+<h2 id="doc-七-通信协议">七、通信协议</h2>
+<h3 id="doc-Modbus">Modbus</h3>
+<p>工业设备最常用的通信协议，靠<strong>寄存器映射</strong>读写。充电桩的电表、逆变器大多走 Modbus——你多半接触过它们的寄存器表。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-ModbusProtocol">ModbusProtocol</h3>
+<p>寄存器 → 通道的映射表，在驱动的 <code>defineModbusProtocol()</code> 里声明。写新驱动主要就是填这张表。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-FC3-FC4">FC3 / FC4</h3>
+<p>读寄存器功能码：FC3 读保持寄存器、FC4 读输入寄存器。连续寄存器合并成一次请求减少往返。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-FC6-FC16">FC6 / FC16</h3>
+<p>写寄存器功能码，在 EXECUTE_WRITE 阶段把 <code>setNextWrite</code> 的值下发到设备。</p>
+<blockquote><p>出处：<a href="#03-device-and-control">03 设备接入与控制</a></p></blockquote>
+<h3 id="doc-MQTT">MQTT</h3>
+<p>协议桥接之一，文档仅在桥接列表提及。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a></p></blockquote>
+<h3 id="doc-JSON-RPC">JSON-RPC</h3>
+<p>跑在 WebSocket / HTTP 上的请求-响应协议，有<strong>请求、成功响应、通知（无 id）</strong> 三种形态。自研前端只要实现这套"对话规则"就能对接，类比特有的报文规约。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#06-ui-and-scenarios">06 UI 前端与端到端场景</a></p></blockquote>
+<h3 id="doc-WebSocket">WebSocket</h3>
+<p>浏览器/Edge 与 Backend 之间的<strong>双向长连接</strong>，实时数据靠它推送，支持断线重连与订阅。类比桩与平台保活的长连接。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a> · <a href="#06-ui-and-scenarios">06 UI 前端与端到端场景</a></p></blockquote>
+<h3 id="doc-REST">REST</h3>
+<p>本地 HTTP + REST 接口，现场调试用，无需云端。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a></p></blockquote>
+<h3 id="doc-OCPP">OCPP</h3>
+<p><strong>Open Charge Point Protocol，充电桩与平台通信协议。</strong> <code>evcs.ocpp.*</code> 是 OCPP 充电桩实现，2026.11.0 支持 OCPP 2.0。这是你最熟悉的协议域。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-edgeRpc">edgeRpc</h3>
+<p>Backend 不认识业务细节时，把请求原样<strong>封装成信封</strong>转发给 Edge，由 <code>ComponentJsonApi</code> 处理后原路带回。Backend 模式下前端请求都走它。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-桥接-bundle">桥接 bundle</h3>
+<p><code>io.openems.edge.bridge.*</code> 下把各种设备协议（modbus / mqtt / http / onewire）统一翻译成 Channel 的模块。加新协议设备就是加一个 bridge bundle。</p>
+<blockquote><p>出处：<a href="#01-architecture-overview">01 系统架构总览</a> · <a href="#07-code-reading-map">07 代码阅读地图</a></p></blockquote>
+<hr/>
+<h2 id="doc-八-Backend-与数据">八、Backend 与数据</h2>
+<h3 id="doc-两段式握手">两段式握手</h3>
+<p>Edge 先连公网网关（apikey），网关再连内网主进程（JWT）。网关被攻破也拿不到主进程密钥——纵深防御设计。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-apikey">apikey</h3>
+<p>Edge 接入公网网关用的简单认证凭据。网关内部维护 <code>apikey → edgeId</code> 映射，认证时不查数据库。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-JWT">JWT</h3>
+<p><strong>JSON Web Token，带签名的令牌格式。</strong> 网关到主进程用短时 JWT（HMAC256，5 分钟有效）降低泄露风险；老平台登录 token 也是 JWT。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a> · <a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-edgeId">edgeId</h3>
+<p>站点唯一标识，<strong>必须是数字</strong>，否则 InfluxDB 会跳过写入。前端的 <code>edgeIds</code> 就是用户可访问的站点 ID 列表。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-Edge-Manager">Edge Manager</h3>
+<p>Backend 主进程里的 Edge 注册/消息分发中心，做 JWT 校验与在线状态管理。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-BackendEdgeApp">BackendEdgeApp</h3>
+<p>公网接入网关进程（<code>:8081</code>），做 apikey 认证和连接聚合。本项目要在装配里排除 uiwebsocket、加认证 bundle。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a> · <a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-Metadata">Metadata</h3>
+<p>站点与用户的"档案库"。生产用 <code>metadata.odoo</code>（Postgres + Odoo），开发用 <code>metadata.file</code>（本地 JSON）。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-Timedata">Timedata</h3>
+<p>时序数据存储服务。<code>TimedataManager</code> 按 <code>timedata_ids</code> 顺序调用全部实现；Edge 本地有 rrd4j/influxdb，云端主要是 InfluxDB。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-InfluxDB">InfluxDB</h3>
+<p>云端时序数据库，存 <code>data</code> / <code>avg</code> / <code>max</code> 三类 measurement。schema 改动会破坏历史数据兼容性，需评估迁移。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-timestampedData">timestampedData</h3>
+<p>Edge 上行消息：变化的通道值 + 时间戳，写进 <code>measurement=data</code>。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-aggregatedData">aggregatedData</h3>
+<p>每 5 分钟的平均/最大值，写进 <code>avg</code> / <code>max</code> measurement，让"一年趋势"查询不扫全量原始点。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-断线补发">断线补发</h3>
+<p><code>ResendHistoricDataWorker</code>：断线重连后从 Edge 本地时序库补发缺口数据，避免云端数据空洞。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-Alerting">Alerting</h3>
+<p>告警组件。监听 <code>ON_SET_ONLINE</code> / <code>ON_SET_SUM_STATE</code> 等事件，消息去重后按 1h→4h→1d 递进重发。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-多租户-SaaS">多租户 SaaS</h3>
+<p>每个请求都要校验 <code>edgeId</code> 属于当前 user（<code>User.edgeIds</code>）。本项目从充电运营平台迁移用户，必须做越权测试。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<h3 id="doc-B2B-接口">B2B 接口</h3>
+<p><code>Backend2Backend.Websocket</code>（2s 推送）和 <code>Backend2Backend.Rest</code>（同步查询），供第三方平台对接，HTTP Basic 认证。</p>
+<blockquote><p>出处：<a href="#05-backend">05 Backend 与云端</a></p></blockquote>
+<hr/>
+<h2 id="doc-九-前端与登录授权">九、前端与登录授权</h2>
+<h3 id="doc-双前端">双前端</h3>
+<p>本项目自研两个前端：<strong>现场配置端 edge-console</strong>（单站点直连 Edge 8085）+ <strong>云平台管理端 cloud-console</strong>（多站点连 Backend 8082），共用一套 monorepo。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-edge-console">edge-console</h3>
+<p>现场配置端，安装商/调试工程师用，单站点直连 Edge 的 8085 端口。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-cloud-console">cloud-console</h3>
+<p>云平台管理端，运营/管理员用，多站点连 Backend 的 8082 端口。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-EmsApi">EmsApi</h3>
+<p>统一调用面：页面代码只调它，底层自动选择直连 Edge 还是走 Backend。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-RpcClient">RpcClient</h3>
+<p>协议客户端，负责连接状态机、UUID 请求匹配、断线重连。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-DTO">DTO</h3>
+<p><strong>Data Transfer Object，数据传输对象。</strong> 前后端之间传的字段定义。本项目从 EPL 侧的 Java 类生成，<strong>不从 AGPL 的 ui/ 复制</strong>。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-行为契约">行为契约</h3>
+<p>上游 UI 与后端约定的协议、状态机、订阅规则。自研前端照着实现即可——<code>ui/</code> 已删除，06 篇保留的就是这份契约。</p>
+<blockquote><p>出处：<a href="#06-ui-and-scenarios">06 UI 前端与端到端场景</a></p></blockquote>
+<h3 id="doc-菜单免登">菜单免登</h3>
+<p>老平台菜单 URL 带 token，点进去自动登录 EMS（主路径）。token 放 URL，用 <code>history.replaceState</code> 及时清掉防泄露。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-独立登录页">独立登录页</h3>
+<p>EMS 自己的 <code>/ems/login</code> 页面，输老平台账号密码换 token（备用路径）。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-IdP">IdP</h3>
+<p><strong>Identity Provider，身份提供商。</strong> 负责认证用户身份。上游默认是 Keycloak，本项目改为对接老平台。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-OAuth">OAuth</h3>
+<p>开放授权标准协议。上游默认走 OAuth 对接 Keycloak；本项目用老平台 token 认证。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-认证">认证</h3>
+<p><strong>Authentication，解决"你是谁"。</strong> 本项目把账号密码/token 转发给老平台校验。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-授权">授权</h3>
+<p><strong>Authorization，解决"你能看什么"。</strong> 按 <code>edgeIds</code> 过滤站点，用户只能看自己被授权的站。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-站点权限">站点权限</h3>
+<p>决定用户能看到哪些站点的权限，通过 <code>ems_user_edge</code> 关联表维护，前端按 <code>edgeIds</code> 过滤。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-Metadata-Dummy">Metadata.Dummy</h3>
+<p>上游简化实现，会给任何认证用户 ADMIN 权限，<strong>不能上生产</strong>。本项目要用 SQLServer 实现替换。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-service-ranking">service.ranking</h3>
+<p>OSGi 服务优先级，用来解决两个认证实现（自建 vs 上游 oauth2）竞争——装配时排除上游 bundle 更干净。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-mock-模式">mock 模式</h3>
+<p>后端没就绪时用假数据跑前端（<code>VITE_USE_MOCK=true</code>），让前端开发不被后端阻塞。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a> · <a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-Angular">Angular</h3>
+<p>Google 的 TypeScript 前端框架，上游 UI 用它写。本项目不用（AGPL 风险），改自研 Vue。</p>
+<blockquote><p>出处：<a href="#06-ui-and-scenarios">06 UI 前端与端到端场景</a></p></blockquote>
+<h3 id="doc-Ionic">Ionic</h3>
+<p>上游 UI 用的移动端 UI 框架（<code>ion-app</code>），配合 Capacitor 打包 App。本项目砍掉 App。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-Capacitor">Capacitor</h3>
+<p>把 Web 打包成移动端 App 的工具，上游 UI 用。本项目不要移动端 App。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-monorepo">monorepo</h3>
+<p>一个代码仓库放多个应用/包。本项目两个前端共用 <code>apps/</code> + <code>packages/shared</code>。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-Vite">Vite</h3>
+<p>前端构建/开发服务器（dev:cloud=5175、dev:edge=5174）。</p>
+<blockquote><p>出处：<a href="#10-custom-ui-and-auth">10 自研前端与登录授权</a></p></blockquote>
+<h3 id="doc-pnpm">pnpm</h3>
+<p>前端包管理器（Node 22 + pnpm 11）。<code>onlyBuiltDependencies</code> 白名单防止 esbuild 被拦截。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<hr/>
+<h2 id="doc-十-开源协议与商用合规">十、开源协议与商用合规</h2>
+<h3 id="doc-EPL-2-0">EPL-2.0</h3>
+<p><strong>Eclipse Public License 2.0，弱著佐权协议。</strong> Edge / Backend 用它：可以闭源商用，但<strong>改过的文件要开源</strong>。本项目的合规策略是"优先新增文件、不改上游文件"。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-AGPL-3-0">AGPL-3.0</h3>
+<p><strong>Affero General Public License 3.0，强网络著佐权协议。</strong> UI 用它：只要通过网络与修改版交互就得给源码。所以 <code>ui/</code> 整体删除，绝不复制。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-LGPL-3-0">LGPL-3.0</h3>
+<p>较宽松的 GPL，katek BMS bundle 用它，要求动态链接 + 可替换。工控柜一般不算"用户产品"，义务较轻。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-双许可">双许可</h3>
+<p>同一组件给两种协议可选（如 jSerialComm 可选 Apache-2.0），选宽松的那个规避义务。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-著佐权">著佐权</h3>
+<p><strong>Copyleft，要求衍生作品也用同样协议开源。</strong> EPL 是"弱"著佐权（范围到文件级），AGPL 是"强"著佐权（含网络交互）。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-Modified-Works">Modified Works</h3>
+<p>EPL 里"修改作品"的定义：<strong>改了 Program 内容才算</strong>，仅为链接而引用不算。这是"新增 bundle 不触发开源义务"的法律依据。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-残留义务">残留义务</h3>
+<p>即使产品闭源也无法规避的 5 条 EPL 义务（附协议全文、保留版权声明、源码可得声明等）。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-SaaS">SaaS</h3>
+<p><strong>Software as a Service。</strong> 纯云端托管不交付二进制，不构成 EPL 意义上的"分发"，不触发分发义务。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-分发">分发</h3>
+<p><strong>Distribute。</strong> EPL / AGPL 义务的触发条件：让别人获得副本。注意 SaaS 不算分发。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-SBOM">SBOM</h3>
+<p><strong>Software Bill of Materials，软件物料清单。</strong> 列出所有依赖及协议，作为合规证据。用 CycloneDX 生成。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a></p></blockquote>
+<h3 id="doc-闭源">闭源</h3>
+<p>产品代码不公开。本项目目标：<strong>100% 产品代码闭源</strong>，靠"只新增文件 + 用自建 application 装配"实现。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a> · <a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<hr/>
+<h2 id="doc-十一-构建与工程">十一、构建与工程</h2>
+<h3 id="doc-JDK">JDK</h3>
+<p><strong>Java Development Kit。</strong> 本项目基线用 <strong>JDK 21</strong>（本机 <code>C:\dev\JDK\jdk-21.0.9+10</code>），系统 JAVA_HOME 指向 JDK 11，命令行构建必须显式覆盖。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-Gradle">Gradle</h3>
+<p>Java 构建工具，本项目用它编译。<code>assembleEdge</code> 打 Edge 包、<code>buildBackend</code> 打 Backend。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a> · <a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-bndrun">bndrun</h3>
+<p>装配文件，决定哪些 bundle 打进发行包。<code>EdgeApp.bndrun</code> 的 <code>-runbundles</code> 决定现场接哪种设备。<strong>上游的 bndrun 不要改</strong>（改了触发开源义务），用自建 application 模块。</p>
+<blockquote><p>出处：<a href="#08-license-and-commercial">08 开源协议与商用合规</a> · <a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-基线">基线</h3>
+<p>二开所基于的上游版本。本项目基线是 tag <code>2026.11.0</code>（commit <code>3eb006a</code>），工作分支 <code>base-pro</code>。不要跟 <code>develop</code>（活跃开发未验证）。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-CalVer">CalVer</h3>
+<p><strong>Calendar Versioning，日历版本号。</strong> 上游用 <code>YYYY.N.0</code> 格式，每月一个版本。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-cherry-pick">cherry-pick</h3>
+<p>只挑特定提交合入。本项目每季度只挑安全修复和需要的驱动，全量 rebase 留到大版本。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-信创">信创</h3>
+<p>信息技术应用创新（国产化）。本项目要兼容麒麟 V10 / 统信 UOS + 鲲鹏 / 飞腾，这决定了 JDK 选 21（毕昇 / Dragonwell / Kona 都有对应版本）。</p>
+<blockquote><p>出处：<a href="#09-commercial-baseline">09 商用落地与基线选择</a></p></blockquote>
+<h3 id="doc-assembleEdge">assembleEdge</h3>
+<p>Gradle 任务：编译并打包 Edge 的所有 bundle。<strong>先 assemble 再 resolve</strong>——bnd 的 workspace 索引在配置期生成，jar 没构建时 resolve 必然失败。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-resolve-EdgeApp">resolve.EdgeApp</h3>
+<p>bnd 任务：解析 Edge 装配，检查所有 bundle 依赖是否满足。成功且 bndrun 无改动才算通过。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-S0-S6">S0~S6</h3>
+<p>本项目 7 个开发阶段：S0 准备与契约冻结 → S1 认证内核 → S2 前端接入真实认证 → S3 实时数据联调 → S4 权限隔离 → S5 现场端交付 → S6 生产加固与上线。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-三线并行">三线并行</h3>
+<p>老平台后端（A 线）、OpenEMS 后端（B 线）、自研前端（C 线）三条工作线并行，靠 S0 的<strong>契约冻结</strong>解耦。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<h3 id="doc-契约冻结">契约冻结</h3>
+<p>把接口入参出参提前写死，三条线就能各自开工互不等待。</p>
+<blockquote><p>出处：<a href="#11-development-plan">11 项目开发计划</a></p></blockquote>
+<hr/>
+<h2 id="doc-出处">出处</h2>
+<p>本文术语全部来自 <code>docs/zh/01</code>~<code>11</code> 篇中文文档；每条末尾的链接可跳回原文。代码标识符以仓库实际源码为准（路径相对仓库根目录）。</p>
+<blockquote><p>维护约定：新增术语时请同时在本表登记，并在原文档首次出现处加 <code>[术语](./00-技术名词说明.md#术语)</code> 形式的链接，保持双向可达。</p></blockquote></section>
 <section id="01-architecture-overview"><div class="doc-title">01 系统架构总览<span class="file">01-architecture-overview.md</span></div><h1 id="doc-01-系统架构总览">01 · 系统架构总览</h1>
+<blockquote><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-Edge">Edge</a> · <a href="#doc-Backend">Backend</a> · <a href="#doc-UI">UI</a> · <a href="#doc-三端拓扑">三端拓扑</a> · <a href="#doc-分层解耦">分层解耦</a> · <a href="#doc-Cycle">Cycle</a> · <a href="#doc-Channel">Channel</a> · <a href="#doc-Nature">Nature</a> · <a href="#doc-Scheduler">Scheduler</a> · <a href="#doc-Sum-组件">Sum 组件</a> · <a href="#doc-edgeRpc">edgeRpc</a> · <a href="#doc-B2B-接口">B2B 接口</a></p></blockquote>
 <h2 id="doc-1-这是什么系统">1. 这是什么系统</h2>
 <p>OpenEMS 是一套<strong>分层解耦的能源管理系统</strong>，把"现场实时控制"和"云端集中监控"彻底分开：</p>
 <div class="table-wrap"><table><thead><tr><th>层</th><th>组件</th><th>部署位置</th><th>核心职责</th><th>断网时</th></tr></thead><tbody><tr><td>现场层</td><td>OpenEMS Edge</td><td>工控机/嵌入式（1GB RAM 级）</td><td>采集设备、执行控制算法、本地保底运行</td><td><strong>继续正常工作</strong></td></tr><tr><td>云端层</td><td>OpenEMS Backend</td><td>服务器 JVM</td><td>汇集多站点数据、存储时序、转发指令、告警</td><td>失去监控，控制不受影响</td></tr><tr><td>展示层</td><td>OpenEMS UI</td><td>浏览器/手机 App</td><td>实时监控、历史分析、配置下发</td><td>无法访问</td></tr></tbody></table></div>
 <p>这个设计决定了整个代码库的取舍：<strong>Edge 里不允许出现"重"依赖</strong>（无 Spring、无数据库、内存受限），一切以 1 秒节拍内的确定性为优先；而 Backend 可以随意用 Postgres、InfluxDB、Odoo。</p>
-<blockquote>注：表中"展示层"是上游通用模型。本项目的上游 UI 已删除，改为<strong>自研双前端</strong>（现场配置端 + 云平台管理端），详见 <a href="#10-custom-ui-and-auth">10 · 自研前端与登录授权方案</a>。</blockquote>
+<blockquote><p>注：表中"展示层"是上游通用模型。本项目的上游 UI 已删除，改为<strong>自研双前端</strong>（现场配置端 + 云平台管理端），详见 <a href="#10-custom-ui-and-auth">10 · 自研前端与登录授权方案</a>。</p></blockquote>
 <h2 id="doc-2-部署拓扑">2. 部署拓扑</h2>
 <div class="diagram"><pre class="mermaid">graph TB
     subgraph Site["现场（每站点一套 Edge）"]
@@ -173,7 +729,7 @@
     Edge -. "WebSocket + Apikey" .-&gt; EdgeApp
     Browser -. "WebSocket + Token" .-&gt; UIws
     Third -. "Basic Auth" .-&gt; B2B</pre></div>
-<blockquote>关键细节：Edge 并不是直连 Edge Manager，而是先连 <strong>Backend Edge App（8081）</strong> 做 apikey 认证，再由 Edge App 用 <strong>JWT（HMAC256，5 分钟有效）</strong> 连 Edge Manager（8083）。这是一层"接入网关"，让公网只暴露一个简单的认证入口。</blockquote>
+<blockquote><p>关键细节：Edge 并不是直连 Edge Manager，而是先连 <strong>Backend Edge App（8081）</strong> 做 apikey 认证，再由 Edge App 用 <strong>JWT（HMAC256，5 分钟有效）</strong> 连 Edge Manager（8083）。这是一层"接入网关"，让公网只暴露一个简单的认证入口。</p></blockquote>
 <h2 id="doc-3-代码分层与依赖方向">3. 代码分层与依赖方向</h2>
 <div class="diagram"><pre class="mermaid">graph TD
     subgraph App["应用装配层（只做打包，不含业务）"]
@@ -282,7 +838,7 @@
 <h2 id="doc-7-各篇文档要点速查">7. 各篇文档要点速查</h2>
 <div class="table-wrap"><table><thead><tr><th>想搞清楚</th><th>去哪看</th><th>关键类</th></tr></thead><tbody><tr><td>1 秒里到底发生了什么</td><td><a href="#02-edge-runtime">02</a></td><td><code>CycleWorker.forever()</code></td></tr><tr><td>控制器凭什么能控设备</td><td><a href="#03-device-and-control">03</a></td><td><code>ManagedSymmetricEss</code>、<code>EssPower</code></td></tr><tr><td>电费怎么省下来的</td><td><a href="#04-energy-scheduling">04</a></td><td><code>Optimizer</code>、<code>Simulator</code></td></tr><tr><td>数据怎么上云、怎么查</td><td><a href="#05-backend">05</a></td><td><code>SendChannelValuesWorker</code>、<code>TimedataInfluxDb</code></td></tr><tr><td>UI 上数字为什么实时跳</td><td><a href="#06-ui-and-scenarios">06</a></td><td><code>Edge.currentData</code>、<code>LiveDataService</code></td></tr><tr><td>我要加个新设备</td><td><a href="#07-code-reading-map">07</a></td><td><code>AbstractOpenemsModbusComponent</code></td></tr></tbody></table></div></section>
 <section id="02-edge-runtime"><div class="doc-title">02 Edge 运行时<span class="file">02-edge-runtime.md</span></div><h1 id="doc-02-Edge-运行时与组件模型">02 · Edge 运行时与组件模型</h1>
-<blockquote>这一篇解释"1 秒里到底发生了什么"。看懂它，再复杂的控制器也只是"在这个节拍里读写几个通道"。</blockquote>
+<blockquote><p>这一篇解释"1 秒里到底发生了什么"。看懂它，再复杂的控制器也只是"在这个节拍里读写几个通道"。</p><p>§2 用 Spring Boot 类比解释 OSGi/Felix 这套框架，不熟悉 OSGi 的读者建议先读它。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-OSGi">OSGi</a> · <a href="#doc-Apache-Felix">Felix</a> · <a href="#doc-bundle">bundle</a> · <a href="#doc-SCR">SCR</a> · <a href="#doc-Cycle">Cycle</a> · <a href="#doc-CycleWorker">CycleWorker</a> · <a href="#doc-Channel">Channel</a> · <a href="#doc-双缓冲">双缓冲</a> · <a href="#doc-processImage">processImage</a> · <a href="#doc-setNextWrite">setNextWrite</a> · <a href="#doc-Doc">Doc</a> · <a href="#doc-StateChannel">StateChannel</a> · <a href="#doc-Scheduler">Scheduler</a> · <a href="#doc--sum-State">_sum/State</a></p></blockquote>
 <h2 id="doc-1-运行时由谁驱动">1. 运行时由谁驱动</h2>
 <div class="diagram"><pre class="mermaid">graph LR
     F["Apache Felix&lt;br/&gt;OSGi 框架"] --&gt; SCR["Declarative Services&lt;br/&gt;组件生命周期"]
@@ -296,7 +852,41 @@
     CM --&gt; SCR</pre></div>
 <p>三个角色缺一不可：</p>
 <ul><li><strong>Felix + SCR</strong>：负责"谁存在"（组件装配、依赖注入、配置变更后重建实例）</li><li><strong>CycleWorker</strong>：负责"什么时候干活"，一个死循环线程，<code>getCycleTime()</code> 默认 1000ms</li><li><strong>EventAdmin</strong>：负责"通知谁"，<strong>同步</strong>派发，谁监听谁就在当前线程里执行</li></ul>
-<h2 id="doc-2-一个-Cycle-的完整时序-核心-">2. 一个 Cycle 的完整时序（核心）</h2>
+<h2 id="doc-2-OSGi-Felix-是什么-用-Spring-Boot-类比理解">2. OSGi/Felix 是什么：用 Spring Boot 类比理解</h2>
+<h3 id="doc-2-1-先定性-规范-实现-框架-工具">2.1 先定性：规范、实现、框架、工具</h3>
+<p>最常混淆的是"OSGi"和"Felix"的关系——就像 JDBC 与 MySQL 驱动、Servlet 与 Tomcat：</p>
+<div class="table-wrap"><table><thead><tr><th>名词</th><th>本质</th><th>在本仓库的角色</th><th>Spring Boot 里的类比</th></tr></thead><tbody><tr><td><strong>Java</strong></td><td>编程语言</td><td>写驱动、控制器用的语言</td><td>同样是 Java</td></tr><tr><td><strong>OSGi</strong></td><td>一套<strong>模块化规范</strong>（OSGi Alliance 制定）</td><td>定义 bundle、生命周期、服务注册表等规则</td><td>类似 Jakarta EE / Servlet 规范；更贴近 JPMS 模块系统</td></tr><tr><td><strong>Apache Felix</strong></td><td>OSGi 规范的<strong>实现</strong>（一组 Java jar）</td><td>运行时框架，加载 bundle、管理组件</td><td>Spring IoC 容器（管理生命周期与依赖）+ 内嵌 Web 容器</td></tr><tr><td><strong>SCR / Declarative Services</strong></td><td>OSGi 的组件编程模型</td><td>解释 <code>@Component</code> / <code>@Reference</code> / <code>@Activate</code></td><td>Spring 的 <code>@Component</code> / <code>@Autowired</code> / <code>@PostConstruct</code></td></tr><tr><td><strong>ConfigAdmin / Metatype / FileInstall</strong></td><td>OSGi 标准服务</td><td>读取 <code>felix.cm.dir/*.config</code>，动态创建设备实例</td><td><code>@ConfigurationProperties</code> + 配置中心 + 配置刷新</td></tr><tr><td><strong>EventAdmin</strong></td><td>事件发布/订阅总线</td><td>Cycle 各阶段 Topic、告警广播</td><td><code>ApplicationEventPublisher</code> + <code>@EventListener</code></td></tr><tr><td><strong>Webconsole</strong></td><td>运行时管理界面</td><td>看组件状态、在线改配置</td><td>Spring Boot Actuator</td></tr><tr><td><strong>bnd / Bndtools</strong></td><td><strong>构建工具</strong>（不是运行时）</td><td>从 <code>bnd.bnd</code> 生成 <code>MANIFEST.MF</code>、解析 bundle 依赖</td><td>Gradle + Spring Boot Gradle 插件（但 bnd 还负责模块装配，职责更重）</td></tr></tbody></table></div>
+<p>一句话：<strong>OSGi 是规范，Felix 是实现，SCR 是组件模型，bnd 是构建工具</strong>。OpenEMS Edge 就是一个普通 Java 进程——<code>java -Dfelix.cm.dir=/etc/openems/ -jar openems-osgi.jar</code>（见 <code>io.openems.edge.application/readme.md</code>）。</p>
+<h3 id="doc-2-2-注解对照-从-Spring-视角看-SCR">2.2 注解对照：从 Spring 视角看 SCR</h3>
+<p>下面"5. 组件模型"一节表格里的注解，换个角度再列一次：</p>
+<div class="table-wrap"><table><thead><tr><th>OpenEMS / OSGi</th><th>Spring Boot</th><th>说明</th></tr></thead><tbody><tr><td><code>@Component(name="...", immediate=true)</code></td><td><code>@Component("...")</code></td><td>声明组件；<code>immediate=true</code> 表示配置一到位就激活</td></tr><tr><td><code>@Designate(ocd=Config.class, factory=true)</code></td><td><code>@ConfigurationProperties</code> + 多实例配置</td><td>绑定配置接口；<code>factory=true</code> 允许按 Component-ID 创建多个实例</td></tr><tr><td><code>@Reference(target="(&amp;(id=meter0)(enabled=true))")</code></td><td><code>@Qualifier("meter0")</code> + 条件注入</td><td>按属性过滤器注入依赖组件，找不到就不激活</td></tr><tr><td><code>@Activate</code> / <code>@Deactivate</code></td><td><code>@PostConstruct</code> / <code>@PreDestroy</code></td><td>生命周期回调</td></tr><tr><td>OSGi Service Registry</td><td>Spring IoC 容器</td><td>服务的注册与查找中心</td></tr></tbody></table></div>
+<h3 id="doc-2-3-本质差异-模块化隔离-vs-扁平类路径">2.3 本质差异：模块化隔离 vs 扁平类路径</h3>
+<p>类比只能帮助理解，两者有一处根本不同——<strong>Bundle 有独立 ClassLoader</strong>：</p>
+<div class="diagram"><pre class="mermaid">graph LR
+    subgraph OSGi["OSGi / OpenEMS：模块化隔离"]
+        direction TB
+        B1["Bundle A&lt;br/&gt;独立 ClassLoader"]
+        B2["Bundle B&lt;br/&gt;独立 ClassLoader"]
+        B3["Bundle C&lt;br/&gt;独立 ClassLoader"]
+        B1 -. "Import-Package&lt;br/&gt;显式声明" .-&gt; B2
+        B2 -. "服务接口" .-&gt; B3
+    end
+    subgraph Spring["Spring Boot：扁平类路径"]
+        direction TB
+        JAR["一个 fat jar · 单一 ClassLoader"]
+        A1["应用类"]
+        A2["spring-boot.jar"]
+        A3["驱动 jar（全部可见）"]
+        JAR --- A1
+        JAR --- A2
+        JAR --- A3
+    end</pre></div>
+<p>这些差异的实际影响：</p>
+<ol><li><strong>依赖冲突可控</strong>：213 个 Edge bundle 里很多带第三方协议库。Spring Boot 扁平类路径下，两个驱动依赖同一个库的不同版本就会冲突；OSGi 里每个 bundle 有自己的 ClassLoader + 版本化的 <code>Import-Package</code>，互不干扰。</li><li><strong>按需装配</strong>：同一个 Edge 镜像，现场接哪种设备由 <code>EdgeApp.bndrun</code> 的 <code>-runbundles</code> 决定；Spring Boot 通常打 fat jar 全带上，靠 profile / 条件 Bean 做裁剪，粒度没这么细。</li><li><strong>组件在线启停</strong>：改 <code>.cfg</code> 后 ConfigAdmin + SCR 在不重启进程的前提下重建组件（就是 <a href="#01-architecture-overview">01</a> §6"改配置 → 组件重建"链路的本质）。Spring Boot 里等价操作通常要 Actuator refresh 或重启容器。</li><li><strong>Nature 天然映射 OSGi 服务</strong>：<a href="#03-device-and-control">03</a> 讲的"加设备只新增 bundle"靠的是服务注册表 + 显式接口声明；Spring Boot 用 <code>@Autowired</code> 按类型注入也能做，但没有 bundle 级的模块边界与依赖隔离。</li></ol>
+<h3 id="doc-2-4-为什么-EMS-领域选-OSGi-而不是-Spring-Boot">2.4 为什么 EMS 领域选 OSGi 而不是 Spring Boot</h3>
+<p>官方维护者给出的选型理由（社区帖，见本篇末"出处"）：设备种类多、控制算法多，正好匹配 OSGi bundle 的"按需装载"；硬件虽同类但能力抽象统一（也就是 Nature），契合 service/provider 架构；代码库大、开发者多，严格的接口/实现分离避免面条代码；选型还受 Eclipse SmartHome / openHAB 成功经验影响。</p>
+<p>代价也要知道：<strong>依赖是运行时的，编译期发现不了</strong>——服务缺失时组件只是"不激活"，现场表现为"配了但没起来"，要去 Felix Webconsole 看组件状态；<code>Import-Package</code> 漏写会在运行时抛 <code>ClassNotFoundException</code>；"父接口必须显式写全"（见 <a href="#03-device-and-control">03</a>）也是同一类问题。</p>
+<h2 id="doc-3-一个-Cycle-的完整时序-核心-">3. 一个 Cycle 的完整时序（核心）</h2>
 <p><code>CycleWorker.forever()</code> 的 8 个阶段是硬编码顺序，任何组件都不能插队：</p>
 <div class="diagram"><pre class="mermaid">sequenceDiagram
     autonumber
@@ -344,7 +934,7 @@ triggerEvent(TOPIC_CYCLE_AFTER_WRITE);</code></pre>
 <p>每个 Phase、每个 Controller 的 <code>run()</code> 都被单独 try-catch 包裹：</p>
 <ul><li>某个控制器抛异常 → 只置 <code>_setRunFailed(true)</code>，其他控制器照常执行</li><li>某个 Phase 抛异常 → 记录日志，继续下一个 Phase，<strong>Cycle 永不中断</strong></li></ul>
 <p>这是工控系统的底线：宁可某个功能失效并报警，也不能整个系统停摆。</p>
-<h2 id="doc-3-Channel-双缓冲的数据总线">3. Channel：双缓冲的数据总线</h2>
+<h2 id="doc-4-Channel-双缓冲的数据总线">4. Channel：双缓冲的数据总线</h2>
 <p>每个组件持有若干个 Channel，每个 Channel 内部有两个值：</p>
 <div class="diagram"><pre class="mermaid">stateDiagram-v2
     [*] --&gt; Empty
@@ -369,7 +959,7 @@ this.getSetActivePowerEqualsChannel().setNextWrite(value);
 // ❌ 禁止：绕过封装，丢失类型检查与镜像逻辑
 this.channel(ChannelId.X).setNextValue(v);</code></pre>
 <p><strong>状态通道（StateChannel）</strong>是特殊 Channel，值为 <code>Level</code> 枚举（OK / INFO / WARNING / FAULT），组件的所有异常都以状态通道形式暴露，最终汇总到 <code>_sum/State</code>，UI 顶部那盏"系统状态灯"就是它。</p>
-<h2 id="doc-4-组件模型-一个设备是怎么被装起来的">4. 组件模型：一个设备是怎么被装起来的</h2>
+<h2 id="doc-5-组件模型-一个设备是怎么被装起来的">5. 组件模型：一个设备是怎么被装起来的</h2>
 <div class="diagram"><pre class="mermaid">sequenceDiagram
     autonumber
     participant FS as 配置文件&lt;br/&gt;felix.cm.dir/*.config
@@ -395,14 +985,14 @@ this.channel(ChannelId.X).setNextValue(v);</code></pre>
 <p>关键注解与含义：</p>
 <div class="table-wrap"><table><thead><tr><th>注解</th><th>作用</th><th>容易踩的坑</th></tr></thead><tbody><tr><td><code>@Component(name="...", immediate=true)</code></td><td>声明 OSGi 组件</td><td><code>name</code> 是兼容性契约，改名会让旧配置失效</td></tr><tr><td><code>@Designate(ocd=Config.class, factory=true)</code></td><td>绑定配置接口，允许多实例</td><td>忘记 <code>factory=true</code> 就只能有一个实例</td></tr><tr><td><code>@Activate</code></td><td>配置到位后初始化</td><td>此处不要做耗时操作，会阻塞启动</td></tr><tr><td><code>@Deactivate</code></td><td>关闭时清理线程/连接</td><td>忘了停线程会导致内存泄漏与端口占用</td></tr><tr><td><code>@Reference</code></td><td>注入依赖组件</td><td>引用 <code>target</code> 过滤条件写错 → 组件永远不激活</td></tr></tbody></table></div>
 <p><strong>配置持久化</strong>：所有组件配置以 Felix ConfigAdmin 格式落在 <code>felix.cm.dir</code>（默认 <code>c:/openems/config</code>）目录下，一个组件一个 <code>.config</code> 文件。所以"改配置"本质是<strong>改文件 + 重建实例</strong>，这也解释了为什么 UI 保存后组件会重启。</p>
-<h2 id="doc-5-ComponentManager-组件的-户籍科-">5. ComponentManager：组件的"户籍科"</h2>
+<h2 id="doc-6-ComponentManager-组件的-户籍科-">6. ComponentManager：组件的"户籍科"</h2>
 <p><code>io.openems.edge.common.component.ComponentManager</code> 是所有组件的注册表，最常用的四个方法：</p>
 <pre class="code"><code>OpenemsComponent getComponent(String componentId);              // 找不到就抛异常
 OpenemsComponent getPossiblyDisabledComponent(String id);       // 允许拿到已禁用的
 &lt;T extends OpenemsComponent&gt; List&lt;T&gt; getEnabledComponentsOfType(Class&lt;T&gt; type);
 EdgeConfig getEdgeConfig();                                     // 全量配置快照 → 给 UI</code></pre>
 <p><strong>用得多，但要注意</strong>：<code>getComponent()</code> 在 <code>run()</code> 里每秒钟调用会带来字符串查找开销，高频路径应缓存引用（或在 <code>@Activate</code> 里解析一次）。这也是为什么越来越多控制器改用 <code>@GenerateTargetsFromReferences</code> 生成强类型引用目标。</p>
-<h2 id="doc-6-Scheduler-控制器的执行顺序">6. Scheduler：控制器的执行顺序</h2>
+<h2 id="doc-7-Scheduler-控制器的执行顺序">7. Scheduler：控制器的执行顺序</h2>
 <p>控制器之间没有直接调用，<strong>执行先后完全由 Scheduler 决定</strong>，这本身就是一种"隐式耦合"，必须显式设计：</p>
 <div class="table-wrap"><table><thead><tr><th>Scheduler 实现</th><th>排序规则</th><th>典型用途</th></tr></thead><tbody><tr><td><code>Scheduler.AllAlphabetically</code></td><td>按 Component-ID 字母序</td><td>开发调试</td></tr><tr><td><code>Scheduler.FixedOrder</code></td><td>手工指定 ID 列表</td><td>生产环境（推荐）</td></tr><tr><td><code>Scheduler.Daily</code></td><td>按时间段切换不同顺序</td><td>峰谷时段策略不同</td></tr><tr><td><code>Scheduler.JSCalendar</code></td><td>按日历事件切换</td><td>复杂排班</td></tr></tbody></table></div>
 <p><strong>顺序设计的经验法则</strong>（来自实际控制链）：</p>
@@ -412,7 +1002,7 @@ EdgeConfig getEdgeConfig();                                     // 全量配置�
     C --&gt; D["安全兜底类&lt;br/&gt;EmergencyCapacityReserve&lt;br/&gt;Limiter14a"]
     D --&gt; E["IO / 充电桩类&lt;br/&gt;Evcs / IO"]</pre></div>
 <p>原则：<strong>约束越"硬"的越靠后</strong>，因为后执行的会覆盖先执行的写入值，让安全策略拥有最终否决权。</p>
-<h2 id="doc-7-Edge-启动过程-从进程到可服务-">7. Edge 启动过程（从进程到可服务）</h2>
+<h2 id="doc-8-Edge-启动过程-从进程到可服务-">8. Edge 启动过程（从进程到可服务）</h2>
 <div class="diagram"><pre class="mermaid">sequenceDiagram
     autonumber
     participant OS as systemd / 启动脚本
@@ -431,14 +1021,16 @@ EdgeConfig getEdgeConfig();                                     // 全量配置�
     F-&gt;&gt;API: 启动本地 REST（:8080）与上云 WebSocket
     API--&gt;&gt;OS: 就绪（SDNotify 通知 systemd）</pre></div>
 <p>到这一步，即使云端不可达，Edge 也已经能独立完成全部现场控制——上云只是附加能力。</p>
-<h2 id="doc-8-内存与性能约束-写代码时必须想着-">8. 内存与性能约束（写代码时必须想着）</h2>
+<h2 id="doc-9-内存与性能约束-写代码时必须想着-">9. 内存与性能约束（写代码时必须想着）</h2>
 <p>Edge 跑在 1GB RAM、2 核的设备上，所以：</p>
 <div class="table-wrap"><table><thead><tr><th>约束</th><th>具体表现</th><th>应对</th></tr></thead><tbody><tr><td>堆内存小</td><td><code>-Xmx</code> 通常 256~512MB</td><td>不要缓存大数组；历史数据落盘而非入内存</td></tr><tr><td>单核可用</td><td>Cycle 只有 1 秒预算</td><td>单次 <code>run()</code> 控制在毫秒级；重计算放 Worker 线程</td></tr><tr><td>无 GC 停顿容忍</td><td>大对象分配会造成周期抖动</td><td>复用对象、避免装箱、少用 Stream 处理热路径</td></tr><tr><td>磁盘小</td><td>4GB</td><td>时序数据保留期短；日志分级</td></tr></tbody></table></div>
 <p><strong>判断"这段代码能不能放 run() 里"的标准</strong>：如果它可能耗时超过 10ms，就必须挪到 Worker / Executor 里异步做，<code>run()</code> 只负责读结果。</p>
-<h2 id="doc-9-本篇涉及的关键文件">9. 本篇涉及的关键文件</h2>
-<div class="table-wrap"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/cycle/CycleWorker.java</code></td><td>1 秒节拍的全部顺序</td></tr><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/cycle/CycleImpl.java</code></td><td>Cycle 组件本体、通道、Scheduler 引用</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/event/EdgeEventConstants.java</code></td><td>全部事件主题常量</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/channel/Channel.java</code></td><td>双缓冲与写入语义</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/channel/Doc.java</code></td><td>通道元数据（类型/单位/访问模式）</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/component/ComponentManager.java</code></td><td>组件注册表接口</td></tr><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/sum/SumImpl.java</code></td><td>全局汇总逻辑</td></tr><tr><td><code>io.openems.edge.scheduler.api/.../Scheduler.java</code></td><td>调度器接口</td></tr></tbody></table></div></section>
+<h2 id="doc-10-本篇涉及的关键文件">10. 本篇涉及的关键文件</h2>
+<div class="table-wrap"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/cycle/CycleWorker.java</code></td><td>1 秒节拍的全部顺序</td></tr><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/cycle/CycleImpl.java</code></td><td>Cycle 组件本体、通道、Scheduler 引用</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/event/EdgeEventConstants.java</code></td><td>全部事件主题常量</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/channel/Channel.java</code></td><td>双缓冲与写入语义</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/channel/Doc.java</code></td><td>通道元数据（类型/单位/访问模式）</td></tr><tr><td><code>io.openems.edge.common/src/io/openems/edge/common/component/ComponentManager.java</code></td><td>组件注册表接口</td></tr><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/sum/SumImpl.java</code></td><td>全局汇总逻辑</td></tr><tr><td><code>io.openems.edge.scheduler.api/.../Scheduler.java</code></td><td>调度器接口</td></tr><tr><td><code>io.openems.edge.application/EdgeApp.bndrun</code></td><td><code>-runfw</code>（Felix 7.0.5）与各 OSGi 服务的装配清单</td></tr><tr><td><code>io.openems.edge.application/readme.md</code></td><td>Edge 启动命令（普通 Java 进程 + Felix）</td></tr><tr><td><code>io.openems.edge.controller.ess.balancing/src/.../ControllerEssBalancingImpl.java:30-48</code></td><td><code>@Component</code> / <code>@Reference</code> 的真实写法</td></tr></tbody></table></div>
+<h3 id="doc-出处">出处</h3>
+<ul><li>官方文档 <code>doc/modules/ROOT/pages/edge/architecture.adoc</code> §"High-Level programming language"：Edge/Backend 均为 Java，硬实时不在 EMS 职责范围。</li><li>官方社区帖 <code>community.openems.io/t/reasoning-behind-usage-of-eclipse-ide-in-combination-with-osgi-bundles/861</code>（Stefan Feilmeier）：选择 Java 与 OSGi 的理由。</li><li>本仓库 <code>io.openems.edge.application/EdgeApp.bndrun:1, 23-27, 510-519</code>：Felix Framework 7.0.5、SCR、ConfigAdmin、EventAdmin、FileInstall、Metatype 的版本与 startlevel。</li></ul></section>
 <section id="03-device-and-control"><div class="doc-title">03 设备接入与控制<span class="file">03-device-and-control.md</span></div><h1 id="doc-03-设备接入与控制业务">03 · 设备接入与控制业务</h1>
-<blockquote>这一篇回答两个问题：<strong>设备数据怎么变成通道值</strong>，<strong>控制器的意图怎么变成设备动作</strong>。</blockquote>
+<blockquote><p>这一篇回答两个问题：<strong>设备数据怎么变成通道值</strong>，<strong>控制器的意图怎么变成设备动作</strong>。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-Nature">Nature</a> · <a href="#doc-SymmetricEss">SymmetricEss</a> · <a href="#doc-ManagedSymmetricEss">ManagedSymmetricEss</a> · <a href="#doc-ElectricityMeter">ElectricityMeter</a> · <a href="#doc-Evcs">Evcs</a> · <a href="#doc-ESS">ESS</a> · <a href="#doc-SoC">SoC</a> · <a href="#doc-有功功率">有功功率</a> · <a href="#doc-Modbus">Modbus</a> · <a href="#doc-Controller">Controller</a> · <a href="#doc-Balancing">Balancing</a> · <a href="#doc-EssPower">EssPower</a> · <a href="#doc-充电会话">充电会话</a> · <a href="#doc-instanceof-陷阱">instanceof 陷阱</a> · <a href="#doc-消纳">消纳</a></p></blockquote>
 <h2 id="doc-1-Nature-体系-设备能力的-接口分类学-">1. Nature 体系：设备能力的"接口分类学"</h2>
 <p>OpenEMS 不按"品牌/型号"分类设备，而按<strong>能力</strong>。一个设备只要实现了某个 nature，就能被对应的控制器使用——这就是"换设备不用改算法"的原因。</p>
 <div class="diagram"><pre class="mermaid">classDiagram
@@ -661,7 +1253,7 @@ protected ModbusProtocol defineModbusProtocol() {
 <h2 id="doc-9-本篇关键文件">9. 本篇关键文件</h2>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>说明</th></tr></thead><tbody><tr><td><code>io.openems.edge.ess.api/src/io/openems/edge/ess/api/ManagedSymmetricEss.java</code></td><td>储能控制接口与 <code>applyPower</code></td></tr><tr><td><code>io.openems.edge.ess.core/src/io/openems/edge/ess/core/power/PowerDistributionHandler.java</code></td><td>多 ESS 功率分配算法</td></tr><tr><td><code>io.openems.edge.ess.generic/src/io/openems/edge/ess/generic/symmetric/statemachine/</code></td><td>ESS 启停状态机</td></tr><tr><td><code>io.openems.edge.bridge.modbus/src/io/openems/edge/bridge/modbus/api/AbstractModbusBridge.java</code></td><td>Modbus 读写事件入口</td></tr><tr><td><code>io.openems.edge.bridge.modbus/src/io/openems/edge/bridge/modbus/api/worker/ModbusWorker.java</code></td><td>任务合并、重试、超时</td></tr><tr><td><code>io.openems.edge.bridge.modbus/src/io/openems/edge/bridge/modbus/api/AbstractOpenemsModbusComponent.java</code></td><td>驱动基类</td></tr><tr><td><code>io.openems.edge.evcs.api/src/io/openems/edge/evcs/api/Evcs.java</code></td><td>充电桩通道定义</td></tr><tr><td><code>io.openems.edge.evcs.core/src/io/openems/edge/evcs/core/EvcsPowerComponent.java</code></td><td>多桩功率分配入口</td></tr></tbody></table></div></section>
 <section id="04-energy-scheduling"><div class="doc-title">04 能源调度与电价<span class="file">04-energy-scheduling.md</span></div><h1 id="doc-04-能源调度与电价预测">04 · 能源调度与电价预测</h1>
-<blockquote>这是 OpenEMS 里"最像算法"的部分：<strong>离线用遗传算法算出一条未来 1~2 天的充放电计划，在线每秒照着执行</strong>。</blockquote>
+<blockquote><p>这是 OpenEMS 里"最像算法"的部分：<strong>离线用遗传算法算出一条未来 1~2 天的充放电计划，在线每秒照着执行</strong>。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-能源调度">能源调度</a> · <a href="#doc-遗传算法">遗传算法</a> · <a href="#doc-Optimizer">Optimizer</a> · <a href="#doc-GOC">GOC</a> · <a href="#doc-ESH">ESH</a> · <a href="#doc-Periods">Periods</a> · <a href="#doc-96-点预测">96 点预测</a> · <a href="#doc-Predictor">Predictor</a> · <a href="#doc-TOU">TOU</a> · <a href="#doc-峰谷电价">峰谷电价</a> · <a href="#doc-Mode">Mode</a> · <a href="#doc-甘特图">甘特图</a> · <a href="#doc-需量管理">需量管理</a></p></blockquote>
 <h2 id="doc-1-全链路-谁在什么时候算-算什么">1. 全链路：谁在什么时候算、算什么</h2>
 <div class="diagram"><pre class="mermaid">flowchart TB
     subgraph Input["输入（每季度重新采集）"]
@@ -741,7 +1333,7 @@ protected ModbusProtocol defineModbusProtocol() {
     OPTIMIZED --&gt; REOPTIMIZING_CURRENT: 控制器请求重算当前季度
     OPTIMIZING_FUTURE --&gt; REOPTIMIZING_CURRENT: 同上
     OPTIMIZING_FUTURE --&gt; OPTIMIZING_FUTURE: 失败后 30s 重试</pre></div>
-<blockquote>关键细节：<code>OPTIMIZED</code> 之后，<strong>当前季度（第一个周期）被锁定</strong>，GA 只优化未来周期。否则每次都重算当前周期会导致设定值抖动。</blockquote>
+<blockquote><p>关键细节：<code>OPTIMIZED</code> 之后，<strong>当前季度（第一个周期）被锁定</strong>，GA 只优化未来周期。否则每次都重算当前周期会导致设定值抖动。</p></blockquote>
 <h2 id="doc-3-输入是怎么装配的-GocBuilder-">3. 输入是怎么装配的（GocBuilder）</h2>
 <div class="diagram"><pre class="mermaid">flowchart TD
     A["now → roundDownToQuarter()"] --&gt; B["startTime"]
@@ -862,7 +1454,7 @@ protected ModbusProtocol defineModbusProtocol() {
 <h2 id="doc-10-本篇关键文件">10. 本篇关键文件</h2>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>io.openems.edge.energy/src/io/openems/edge/energy/EnergySchedulerImpl.java</code></td><td>调度组件：收集可调度控制器、持有 Optimizer</td></tr><tr><td><code>.../optimizer/Optimizer.java</code></td><td>何时跑、跑多久、结果何时发布（全部时间语义）</td></tr><tr><td><code>.../optimizer/Simulator.java</code></td><td>GA 引擎配置 + <code>simulatePeriod()</code> 单周期仿真</td></tr><tr><td><code>io.openems.edge.energy.api/.../simulation/EnergyFlow.java</code></td><td>约束系统：可行域、提交、求解</td></tr><tr><td><code>io.openems.edge.energy.api/.../simulation/GocBuilder.java</code></td><td>输入装配（预测 + 电价 + ESS + 电网）</td></tr><tr><td><code>io.openems.edge.energy.api/.../handler/EnergyScheduleHandler.java</code></td><td>控制器与优化器的契约</td></tr><tr><td><code>io.openems.edge.controller.ess.timeofusetariff/.../EnergyScheduler.java</code></td><td>最完整的 ESH 实现示例</td></tr><tr><td><code>io.openems.edge.controller.ess.timeofusetariff/.../Utils.java</code></td><td><code>calculateApplyMode()</code>：计划 → 功率设定值</td></tr><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/price/TariffManagerImpl.java</code></td><td>电价 provider 选择与降级</td></tr><tr><td><code>io.openems.edge.core/src/io/openems/edge/core/predictormanager/PredictorManagerImpl.java</code></td><td>预测器选择与 <code>_sum</code> 自动求和</td></tr></tbody></table></div></section>
 <section id="05-backend"><div class="doc-title">05 Backend 与云端<span class="file">05-backend.md</span></div><h1 id="doc-05-Backend-与云端业务">05 · Backend 与云端业务</h1>
-<blockquote>Backend 的定位不是"控制者"，而是<strong>接入网关 + 数据仓库 + 消息路由</strong>。它从不参与实时控制。</blockquote>
+<blockquote><p>Backend 的定位不是"控制者"，而是<strong>接入网关 + 数据仓库 + 消息路由</strong>。它从不参与实时控制。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-Backend">Backend</a> · <a href="#doc-两段式握手">两段式握手</a> · <a href="#doc-apikey">apikey</a> · <a href="#doc-JWT">JWT</a> · <a href="#doc-edgeId">edgeId</a> · <a href="#doc-Edge-Manager">Edge Manager</a> · <a href="#doc-Metadata">Metadata</a> · <a href="#doc-Timedata">Timedata</a> · <a href="#doc-InfluxDB">InfluxDB</a> · <a href="#doc-timestampedData">timestampedData</a> · <a href="#doc-断线补发">断线补发</a> · <a href="#doc-Alerting">Alerting</a> · <a href="#doc-多租户-SaaS">多租户 SaaS</a> · <a href="#doc-B2B-接口">B2B 接口</a></p></blockquote>
 <h2 id="doc-1-Backend-组成全景">1. Backend 组成全景</h2>
 <div class="diagram"><pre class="mermaid">graph TB
     subgraph EdgeSide["接入侧"]
@@ -1028,7 +1620,7 @@ time        = 1733011200000  (ms)</code></pre>
 <h2 id="doc-9-本篇关键文件">9. 本篇关键文件</h2>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>io.openems.backend.edge.manager/.../OnNotification.java</code></td><td><strong>所有 Edge 上行消息的唯一分发中心</strong></td></tr><tr><td><code>io.openems.backend.edge.manager/.../EdgeManagerImpl.java</code></td><td>Edge 注册表、JWT 校验、在线状态</td></tr><tr><td><code>io.openems.backend.edge.application/.../BackendEdgeServerApp.java</code></td><td>网关进程：apikey 段与 JWT 段的衔接</td></tr><tr><td><code>io.openems.edge.controller.api.backend/.../SendChannelValuesWorker.java</code></td><td>上行策略：增量 / 300s 全量 / 5min 聚合</td></tr><tr><td><code>io.openems.backend.core/.../jsonrpcrequesthandler/EdgeRpcRequestHandler.java</code></td><td>UI→Edge 请求的分流</td></tr><tr><td><code>io.openems.backend.core/.../timedatamanager/TimedataManagerImpl.java</code></td><td>多时序库聚合读写</td></tr><tr><td><code>io.openems.backend.timedata.influx/.../TimedataInfluxDb.java</code></td><td>Influx 写入 schema 的唯一真相</td></tr><tr><td><code>io.openems.backend.uiwebsocket/.../OnRequest.java</code></td><td>UI 全部 JSON-RPC 方法与限流</td></tr><tr><td><code>io.openems.backend.metadata.odoo/.../MetadataOdoo.java</code></td><td>Edge/User 缓存、Postgres + Odoo 双写</td></tr><tr><td><code>io.openems.backend.alerting/.../Alerting.java</code></td><td>告警 Handler 注册与事件路由</td></tr></tbody></table></div></section>
 <section id="06-ui-and-scenarios"><div class="doc-title">06 UI 与端到端场景<span class="file">06-ui-and-scenarios.md</span></div><h1 id="doc-06-UI-前端与端到端场景">06 · UI 前端与端到端场景</h1>
-<blockquote><strong>重要前提：`ui/` 已从本仓库整体删除（2026-12-01）。</strong> 本篇保留下来，是为了说明<strong>上游 UI 的行为契约</strong>——前端自研时，你需要对齐的协议、订阅链路、状态机都在这里。文中所有 <code>ui/src/...</code> 路径均指上游代码，可用 <code>git show 17793cf23a:ui/...</code> 只读查看，<strong>不得复制进自研前端</strong>（AGPL-3.0 传染）。  前面几篇是"分部件"，这一篇把它们串成<strong>用户真实经历的流程</strong>。  <strong>本篇讲"上游 UI 的行为契约"，自研前端的落地方案（双端架构、登录授权、部署）见 [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md)。</strong> 两篇配合：本篇回答"协议要求怎么走"，10 篇回答"我们的前端怎么做"。</blockquote>
+<blockquote><p><strong>重要前提：`ui/` 已从本仓库整体删除（2026-12-01）。</strong> 本篇保留下来，是为了说明<strong>上游 UI 的行为契约</strong>——前端自研时，你需要对齐的协议、订阅链路、状态机都在这里。文中所有 <code>ui/src/...</code> 路径均指上游代码，可用 <code>git show 17793cf23a:ui/...</code> 只读查看，<strong>不得复制进自研前端</strong>（AGPL-3.0 传染）。</p><p>前面几篇是"分部件"，这一篇把它们串成<strong>用户真实经历的流程</strong>。</p><p><strong>本篇讲"上游 UI 的行为契约"，自研前端的落地方案（双端架构、登录授权、部署）见 [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md)。</strong> 两篇配合：本篇回答"协议要求怎么走"，10 篇回答"我们的前端怎么做"。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-UI">UI</a> · <a href="#doc-行为契约">行为契约</a> · <a href="#doc-JSON-RPC">JSON-RPC</a> · <a href="#doc-WebSocket">WebSocket</a> · <a href="#doc-edgeRpc">edgeRpc</a> · <a href="#doc-Angular">Angular</a> · <a href="#doc--sum-State">_sum/State</a> · <a href="#doc-甘特图">甘特图</a></p></blockquote>
 <h2 id="doc-1-UI-架构-三层结构">1. UI 架构：三层结构</h2>
 <div class="diagram"><pre class="mermaid">graph TD
     subgraph Shell["应用外壳"]
@@ -1237,7 +1829,7 @@ time        = 1733011200000  (ms)</code></pre>
 <h2 id="doc-9-本篇关键文件">9. 本篇关键文件</h2>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>ui/src/app/app-routing.module.ts</code></td><td>全部路由拓扑</td></tr><tr><td><code>ui/src/app/shared/service/websocket.ts</code></td><td>建连、1s 重连、消息分派、状态机</td></tr><tr><td><code>ui/src/app/shared/service/wsdata.ts</code></td><td>UUID → Promise 的请求匹配</td></tr><tr><td><code>ui/src/app/shared/components/edge/edge.ts</code></td><td><code>currentData</code> / <code>config</code> 两个 BehaviorSubject</td></tr><tr><td><code>ui/src/app/shared/components/edge/edgeconfig.ts</code></td><td>配置 → 组件/通道/工厂模型</td></tr><tr><td><code>ui/src/app/edge/live/livedataservice.ts</code></td><td>实时值 → signal</td></tr><tr><td><code>ui/src/app/shared/components/chart/abstracthistorychart.ts</code></td><td>历史查询 + 渲染主流程</td></tr><tr><td><code>ui/src/app/shared/components/shared/oe-formly-component.ts</code></td><td>表单视图 → <code>updateComponentConfig</code></td></tr><tr><td><code>ui/src/themes/openems/</code></td><td>主题与 OEM 定制</td></tr></tbody></table></div></section>
 <section id="07-code-reading-map"><div class="doc-title">07 代码阅读地图<span class="file">07-code-reading-map.md</span></div><h1 id="doc-07-代码阅读地图">07 · 代码阅读地图</h1>
-<blockquote>不按目录从头读（5654 个 Java 文件，读不完），按<strong>目标</strong>找入口。</blockquote>
+<blockquote><p>不按目录从头读（5654 个 Java 文件，读不完），按<strong>目标</strong>找入口。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-Cycle">Cycle</a> · <a href="#doc-Channel">Channel</a> · <a href="#doc-Nature">Nature</a> · <a href="#doc-ESS">ESS</a> · <a href="#doc-Evcs">EVCS</a> · <a href="#doc-SoC">SoC</a> · <a href="#doc-TOU">TOU</a> · <a href="#doc-GOC">GOC</a> · <a href="#doc-OSGi">OSGi</a> · <a href="#doc-bundle">bundle</a> · <a href="#doc-Modbus">Modbus</a> · <a href="#doc-Webconsole">Webconsole</a></p></blockquote>
 <h2 id="doc-1-目录速查">1. 目录速查</h2>
 <div class="table-wrap"><table><thead><tr><th>目录</th><th>是什么</th><th>什么时候去</th></tr></thead><tbody><tr><td><code>io.openems.common/</code></td><td>跨端公共库：JSON-RPC、类型、工具、异常、OEM</td><td>写 RPC、用工具类、找枚举</td></tr><tr><td><code>io.openems.edge.common/</code></td><td>Edge 内核基础：Channel、Doc、组件基类、状态机、测试工具</td><td>写组件、写测试、搞不懂通道</td></tr><tr><td><code>io.openems.edge.core/</code></td><td>Edge 运行时：Cycle、ComponentManager、Sum、Meta、AppManager、PredictorManager、TariffManager</td><td>改运行时行为、加全局服务</td></tr><tr><td><code>io.openems.edge.&lt;xxx&gt;.api/</code></td><td>能力接口（nature）</td><td>加新设备前先看要实现哪个接口</td></tr><tr><td><code>io.openems.edge.&lt;类别&gt;.&lt;厂商&gt;/</code></td><td>具体设备驱动（meter/battery/batteryinverter/evcs/evse/io/…）</td><td>对接硬件</td></tr><tr><td><code>io.openems.edge.controller.&lt;类型&gt;/</code></td><td>控制算法</td><td>改控制策略</td></tr><tr><td><code>io.openems.edge.scheduler.*/</code></td><td>控制器执行顺序</td><td>调整执行次序</td></tr><tr><td><code>io.openems.edge.energy/</code> + <code>.energy.api/</code></td><td>能源调度优化</td><td>改优化算法/约束</td></tr><tr><td><code>io.openems.edge.predictor.*/</code></td><td>负荷/发电预测</td><td>改预测模型</td></tr><tr><td><code>io.openems.edge.timeofusertariff.*/</code></td><td>电价获取</td><td>接入新电价源</td></tr><tr><td><code>io.openems.edge.timedata.*/</code></td><td>Edge 本地时序存储（rrd4j/influxdb）</td><td>断线补发、本地历史</td></tr><tr><td><code>io.openems.edge.bridge.*/</code></td><td>协议桥（modbus/mqtt/http/onewire）</td><td>加协议、调通信参数</td></tr><tr><td><code>io.openems.backend.*/</code></td><td>云端</td><td>改数据入库、接口、告警</td></tr><tr><td><code>io.openems.edge.application/</code></td><td>EdgeApp.bndrun（决定哪些 bundle 被打包）</td><td>新 bundle 不生效时</td></tr><tr><td><code>cnf/</code></td><td>bnd/checkstyle/formatter 配置</td><td>构建、格式、依赖</td></tr><tr><td><code>ui/</code></td><td>Angular 前端</td><td>改页面</td></tr><tr><td><code>tools/</code></td><td>docker、集成测试、发布脚本</td><td>本地跑起来、出包</td></tr></tbody></table></div>
 <h2 id="doc-2-按目标找入口">2. 按目标找入口</h2>
@@ -1277,7 +1869,7 @@ time        = 1733011200000  (ms)</code></pre>
 <h2 id="doc-7-容易浪费时间的地方">7. 容易浪费时间的地方</h2>
 <div class="table-wrap"><table><thead><tr><th>行为</th><th>为什么浪费时间</th><th>更好的做法</th></tr></thead><tbody><tr><td>从 <code>io.openems.common</code> 开始读工具类</td><td>几千个方法，读完也记不住</td><td>用到哪个查哪个</td></tr><tr><td>想搞清所有 213 个 edge bundle</td><td>大多数是厂商驱动，结构完全一样</td><td>只读同类的 1~2 个代表</td></tr><tr><td>直接改 <code>bnd.bnd</code> 后跑全量 build</td><td>单次全量构建很慢</td><td>先单 bundle <code>:xxx:test</code></td></tr><tr><td>在 <code>run()</code> 里加日志调试</td><td>每秒刷屏，且影响周期</td><td>用 DEBUG 通道 + 状态通道</td></tr><tr><td>忽略 Scheduler 顺序</td><td>控制器互相覆盖，现象诡异</td><td>先确认 <code>FixedOrder</code> 列表</td></tr></tbody></table></div></section>
 <section id="08-license-and-commercial"><div class="doc-title">08 开源协议与商用合规<span class="file">08-license-and-commercial.md</span></div><h1 id="doc-08-开源协议与二次开发合规">08 开源协议与二次开发合规</h1>
-<blockquote>面向"国内厂商想拿 OpenEMS 做 EMS / 光储充产品二开"的场景。 本文只做<strong>协议事实核查 + 技术性合规分析</strong>，不构成法律意见；正式商用前请让你的法务或外部律师复核第 8 节的落地清单。 所有结论均标注了仓库内的实测依据（文件路径 / 条款号 / commit），可自行验证。</blockquote>
+<blockquote><p>面向"国内厂商想拿 OpenEMS 做 EMS / 光储充产品二开"的场景。</p><p>本文只做<strong>协议事实核查 + 技术性合规分析</strong>，不构成法律意见；正式商用前请让你的法务或外部律师复核第 8 节的落地清单。</p><p>所有结论均标注了仓库内的实测依据（文件路径 / 条款号 / commit），可自行验证。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-EPL-2-0">EPL-2.0</a> · <a href="#doc-AGPL-3-0">AGPL-3.0</a> · <a href="#doc-LGPL-3-0">LGPL-3.0</a> · <a href="#doc-著佐权">著佐权</a> · <a href="#doc-Modified-Works">Modified Works</a> · <a href="#doc-闭源">闭源</a> · <a href="#doc-分发">分发</a> · <a href="#doc-SaaS">SaaS</a> · <a href="#doc-SBOM">SBOM</a> · <a href="#doc-bndrun">bndrun</a> · <a href="#doc-bundle">bundle</a></p></blockquote>
 <hr/>
 <h2 id="doc-0-先给结论">0. 先给结论</h2>
 <p><strong>能做，但不能整仓闭源。</strong> 这个项目的协议是<strong>按部件分开的</strong>，不是"整个项目 AGPL"：</p>
@@ -1304,7 +1896,7 @@ time        = 1733011200000  (ms)</code></pre>
 <div class="table-wrap"><table><thead><tr><th><code>Bundle-License</code> 取值</th><th>数量</th></tr></thead><tbody><tr><td><code>https://opensource.org/licenses/EPL-2.0</code></td><td><strong>246</strong></td></tr><tr><td><code>https://opensource.org/licenses/LGPL-3.0</code></td><td>1</td></tr><tr><td><code>Proprietary (for now)</code></td><td>1</td></tr></tbody></table></div>
 <p>两个例外：</p>
 <ul><li><code>io.openems.edge.katek.edcom/bnd.bnd</code> → LGPL-3.0（KATEK 的 BMS 通信库，<code>com.ed.*</code> 包）</li><li><code>io.openems.edge.meter.eastron/bnd.bnd</code> → <code>Proprietary (for now)</code>，<code>Bundle-Vendor</code> 是 <code>Microcare (Destrier Electronics Pty Ltd)</code></li></ul>
-<blockquote>⚠️ 上游（<code>2026.11.0</code>）的默认发行装配里<strong>两个都带着</strong>：<code>EdgeApp.bndrun</code> 原第 180/408 行是 katek、原第 188/415 行是 eastron。也就是说<strong>上游构建出来的 Edge 发行包自带一个无授权私有 bundle</strong>。（eastron 已移除后，本仓库中 katek 现位于第 178/403 行。）  <strong>本仓库状态</strong>：<code>eastron</code> 已于 2026-12-01 移除（目录 + 装配两处），详见 §4.1；<code>katek</code> 暂未处理（不用 KATEK 电池时应在自建 bndrun 中排除）。注意：移除后 katek 的行号不变（它在 eastron 之前），但 eastron 之后的条目整体前移。</blockquote>
+<blockquote><p>⚠️ 上游（<code>2026.11.0</code>）的默认发行装配里<strong>两个都带着</strong>：<code>EdgeApp.bndrun</code> 原第 180/408 行是 katek、原第 188/415 行是 eastron。也就是说<strong>上游构建出来的 Edge 发行包自带一个无授权私有 bundle</strong>。（eastron 已移除后，本仓库中 katek 现位于第 178/403 行。）</p><p><strong>本仓库状态</strong>：<code>eastron</code> 已于 2026-12-01 移除（目录 + 装配两处），详见 §4.1；<code>katek</code> 暂未处理（不用 KATEK 电池时应在自建 bndrun 中排除）。注意：移除后 katek 的行号不变（它在 eastron 之前），但 eastron 之后的条目整体前移。</p></blockquote>
 <h3 id="doc-1-3-协议变更历史-很重要-">1.3 协议变更历史（很重要）</h3>
 <pre class="code"><code>2017-03-31  79441cdbf  Add license file for AGPL
 2017-03-31  e7b6533f6  Set license to AGPL
@@ -1321,7 +1913,7 @@ time        = 1733011200000  (ms)</code></pre>
 <div class="table-wrap"><table><thead><tr><th>你的问题</th><th>依据条款</th><th>答案</th></tr></thead><tbody><tr><td>能闭源分发衍生品吗</td><td>§1 <code>Modified Works</code> 定义</td><td>✅ 能。只有"对 Program 内容增删改"产生的部分才受约束，你自己的独立模块不受约束</td></tr><tr><td>能卖钱吗</td><td>§4 <code>COMMERCIAL DISTRIBUTION</code></td><td>✅ 能，明确允许，还给了商业分发者的赔偿（indemnity）安排</td></tr><tr><td>做成 SaaS 要开源吗</td><td>全文无网络条款</td><td>✅ <strong>不用</strong>。EPL 只在 <code>Distribute</code>（分发/使他人可获得副本）时触发，纯云端托管不触发</td></tr><tr><td>改了核心要开源吗</td><td>§3.1(a)</td><td>⚠️ 要。分发时 Program 必须同时以源码形式可得，并附带"源码依本协议可得"的声明及获取方式</td></tr><tr><td>能换成我自己的 EULA 发给客户吗</td><td>§3.1(b)</td><td>⚠️ 可以，但要满足 4 个条件：免责声明、不限制 §3.2 的源码权利、下游继续受 §3 约束</td></tr><tr><td>能删掉版权/商标声明吗</td><td>§3.3</td><td>❌ 不能删除，但可以追加你自己的声明</td></tr><tr><td>专利风险</td><td>§2.2</td><td>✅ 贡献者给你专利授权；你若就该代码发起专利诉讼，授权自动终止</td></tr><tr><td>能用 OpenEMS 商标吗</td><td>协议未授予</td><td>❌ 不能（详见第 7 节）</td></tr></tbody></table></div>
 <h3 id="doc-2-1-关键机制-什么算-Modified-Works-">2.1 关键机制：什么算 "Modified Works"</h3>
 <p>EPL-2.0 §1 原文（<code>LICENSE-EPL-2.0:41-48</code>）：</p>
-<blockquote>"Modified Works" shall mean any work ... that results from an addition to, deletion from, or modification of the contents of the Program, including ... any new file in Source Code form that contains any contents of the Program. <strong>Modified Works shall not include works that contain only declarations, interfaces, types, classes, structures, or files of the Program solely in each case in order to link to, bind by name, or subclass the Program or Modified Works thereof.</strong></blockquote>
+<blockquote><p>"Modified Works" shall mean any work ... that results from an addition to, deletion from, or modification of the contents of the Program, including ... any new file in Source Code form that contains any contents of the Program. <strong>Modified Works shall not include works that contain only declarations, interfaces, types, classes, structures, or files of the Program solely in each case in order to link to, bind by name, or subclass the Program or Modified Works thereof.</strong></p></blockquote>
 <p>这段是整份协议对你最有价值的一句话：<strong>"为了链接、按名绑定、继承而只包含声明/接口/类型"的作品，不算 Modified Works。</strong></p>
 <p>翻译成工程语言：</p>
 <div class="table-wrap"><table><thead><tr><th>你的动作</th><th>判定</th><th>能否闭源</th></tr></thead><tbody><tr><td>新建 bundle，<code>import io.openems.edge.ess.api.*</code>，实现 <code>SymmetricEss</code></td><td>仅为链接而引用接口 → 独立模块</td><td>✅ 可闭源</td></tr><tr><td>写 <code>@Component</code> 控制器，注入 <code>@Reference</code> 的 EPL 服务</td><td>独立模块</td><td>✅ 可闭源</td></tr><tr><td>继承 <code>AbstractOpenemsComponent</code>，逻辑全自己写</td><td>属于"subclass"用途，实践上按独立模块处理</td><td>✅ 可闭源（但建议优先用组合而非继承，减少争议）</td></tr><tr><td>把 <code>SumImpl</code> 的代码拷进你的包改名</td><td>新文件<strong>含 Program 内容</strong> → Modified Work</td><td>❌ 必须 EPL</td></tr><tr><td>直接改 <code>io.openems.edge.core</code> 里的文件</td><td>Modified Work</td><td>❌ 必须 EPL 开源该改动</td></tr><tr><td>给你的私有 bundle 打 EPL 模块的 patch</td><td>Modified Work</td><td>❌ 必须开源</td></tr></tbody></table></div>
@@ -1332,9 +1924,9 @@ time        = 1733011200000  (ms)</code></pre>
 <p>AGPL-3.0 比 GPL 多一条 §13（Remote Network Interaction）：<strong>只要用户能通过网络与你的修改版交互，你就必须向他们提供完整对应的源码。</strong></p>
 <p>对你的场景意味着：</p>
 <ul><li>你把 Edge 装进柜子卖给客户，客户用浏览器打开 Web UI → 这就是"通过网络交互" → 触发 §13；</li><li>你<strong>没有</strong>把 Angular 代码编译进硬件，只是让 Edge 托管静态文件 → 依然是分发 + 网络交互，双重触发；</li><li>你<strong>改了一个 logo、换了一套配色</strong>（<code>ui/src/themes/</code> 下改文件） → 这就是"修改版" → <strong>必须开源你改过的整个前端</strong>。</li></ul>
-<blockquote>换 logo 也算修改，这是很多人栽跟头的地方。AGPL 不看改动大小，看是否形成"基于该作品的修改版"。</blockquote>
+<blockquote><p>换 logo 也算修改，这是很多人栽跟头的地方。AGPL 不看改动大小，看是否形成"基于该作品的修改版"。</p></blockquote>
 <h3 id="doc-3-2-三种处置方案">3.2 三种处置方案</h3>
-<blockquote><strong>本项目已选定方案 C 并落地（2026-12-01）：`ui/` 目录整体删除，共 1644 个跟踪文件。</strong> 下表的 A / B 保留在此，仅作为决策依据与备选路线存档。</blockquote>
+<blockquote><p><strong>本项目已选定方案 C 并落地（2026-12-01）：`ui/` 目录整体删除，共 1644 个跟踪文件。</strong> 下表的 A / B 保留在此，仅作为决策依据与备选路线存档。</p></blockquote>
 <div class="table-wrap"><table><thead><tr><th>方案</th><th>做法</th><th>成本</th><th>闭源程度</th><th>适用</th></tr></thead><tbody><tr><td><strong>A. 原样使用</strong></td><td>前端一个字节不改，部署时附"源码见 https://github.com/OpenEMS/openems 某 commit"</td><td>极低</td><td>前端不闭源，但也没你的东西</td><td>内部试点、 demo、非商业项目</td></tr><tr><td><strong>B. Fork 并开源前端</strong></td><td>改品牌、加页面，把 fork 的 UI 仓库公开（AGPL），后端与 Edge 保持闭源</td><td>中</td><td><strong>前端开源、后端闭源</strong></td><td>大多数厂商的现实选择；前端通常不是核心 IP</td></tr><tr><td><strong>C. 自研前端（✅ 已采用）</strong></td><td>不碰 <code>ui/</code>，自己写 Web/App，通过 Edge 的 <code>Controller.Api.Websocket</code>（默认 8085）走 JSON-RPC</td><td>高（上游 UI 约 985 个 ts 文件 / 10.4 万行）</td><td><strong>完全闭源</strong></td><td>要做品牌化产品、要上小程序/App、有前端团队</td></tr></tbody></table></div>
 <p><strong>方案 C 的法律边界</strong>（关键）：</p>
 <ul><li>自研前端通过 <strong>WebSocket + JSON-RPC 协议</strong>与 Edge 通信，属于<strong>独立程序之间的网络通信</strong>，不构成 AGPL 意义上的"结合成一个作品"——这也是几乎所有商业公司绕开 AGPL 的标准做法；</li><li>但你不能把 AGPL 前端的代码片段、组件、样式表复制进你的新前端；</li><li>你也不能把两者打进<strong>同一个构建产物</strong>（比如把 Angular 源码和自己的代码混在一个 <code>ng build</code> 里）——那会被视为一个作品；</li><li>你的 Edge 是 EPL，本来就不受 AGPL 传染，两边通过 socket 通信是干净的。</li></ul>
@@ -1423,7 +2015,7 @@ Bundle-Vendor: Microcare (Destrier Electronics Pty Ltd)</code></pre>
 <h2 id="doc-11-免责声明">11. 免责声明</h2>
 <p>本文基于 2026-11-29 的仓库快照（commit <code>4eef7fc24</code>）做技术性核查，协议条款解读为工程视角的通行理解，<strong>不构成法律意见</strong>。涉及具体产品出货、软著登记、投标响应时，请由你的法务团队或外部律师结合产品形态出具正式意见。协议文本以 <code>LICENSE-EPL-2.0</code>、<code>LICENSE-AGPL-3.0</code> 原文为准。</p></section>
 <section id="09-commercial-baseline"><div class="doc-title">09 商用落地与基线选择<span class="file">09-commercial-baseline.md</span></div><h1 id="doc-09-商用落地-闭源边界-JDK-与基线选择">09 商用落地：闭源边界、JDK 与基线选择</h1>
-<blockquote>承接 <a href="#08-license-and-commercial">08 开源协议与商用合规</a>，解决三个决定产品路线的问题： ① "Edge + Backend 闭源 + 自研 Web 前端"能否完美闭源； ② JDK 要不要跟着升到 25，砍掉 App 有没有帮助； ③ 基于哪个分支 / tag 二开。  核查基线：上游 <code>OpenEMS/openems</code>，本仓库快照 <code>4eef7fc24</code>（2026-11-29，位于 <code>develop</code>）。</blockquote>
+<blockquote><p>承接 <a href="#08-license-and-commercial">08 开源协议与商用合规</a>，解决三个决定产品路线的问题：</p><p>① "Edge + Backend 闭源 + 自研 Web 前端"能否完美闭源；</p><p>② JDK 要不要跟着升到 25，砍掉 App 有没有帮助；</p><p>③ 基于哪个分支 / tag 二开。</p><p>核查基线：上游 <code>OpenEMS/openems</code>，本仓库快照 <code>4eef7fc24</code>（2026-11-29，位于 <code>develop</code>）。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-闭源">闭源</a> · <a href="#doc-残留义务">残留义务</a> · <a href="#doc-EPL-2-0">EPL-2.0</a> · <a href="#doc-AGPL-3-0">AGPL-3.0</a> · <a href="#doc-JDK">JDK</a> · <a href="#doc-基线">基线</a> · <a href="#doc-CalVer">CalVer</a> · <a href="#doc-cherry-pick">cherry-pick</a> · <a href="#doc-信创">信创</a> · <a href="#doc-bndrun">bndrun</a> · <a href="#doc-Gradle">Gradle</a></p></blockquote>
 <hr/>
 <h2 id="doc-0-三问三答">0. 三问三答</h2>
 <div class="table-wrap"><table><thead><tr><th>问题</th><th>结论</th></tr></thead><tbody><tr><td>Edge + Backend 闭源 + 自研 Web 前端，能完美闭源吗</td><td><strong>产品代码可以 100% 闭源，但"零合规动作"做不到</strong>。Edge 出货必须随附 EPL 协议 + 源码可得声明；改过的 EPL 文件必须开源。前端自研这条路在法律和架构上都成立。</td></tr><tr><td>不要 App，JDK 能不能降低</td><td><strong>两者毫无关系</strong>。App 是 Capacitor/Ionic 的 Node/TS 构建，不参与 Java 编译。JDK 要求只由 <code>java_source</code> / <code>javac.release</code> / <code>-runee</code> 决定。</td></tr><tr><td>该基于哪个版本</td><td><strong>tag `2026.11.0`</strong>（2026-10-31 发布，Java 21）。不要用 <code>develop</code>，也不要用 <code>main</code> 的 HEAD。</td></tr></tbody></table></div>
@@ -1436,7 +2028,7 @@ Bundle-Vendor: Microcare (Destrier Electronics Pty Ltd)</code></pre>
 <p><strong>注意第 3 条的边界</strong>：EPL 的 <code>Source Code</code> 定义包含<strong>配置文件</strong>。也就是说，<strong>你改 `EdgeApp.bndrun` 里的一行 `-runbundles`，严格讲也算 Modified Work</strong>。</p>
 <h3 id="doc-1-2-把第-3-条压到-0-的做法">1.2 把第 3 条压到 0 的做法</h3>
 <div class="table-wrap"><table><thead><tr><th>常见动作</th><th>会不会触发开源</th><th>正确做法</th></tr></thead><tbody><tr><td>把自己的 bundle 加进 <code>EdgeApp.bndrun</code></td><td>⚠️ 会（改了上游文件）</td><td><strong>自建</strong> <code>com.&lt;厂&gt;.ems.application</code> 模块，用自己的 <code>.bndrun</code>，完全不碰上游装配文件</td></tr><tr><td>改 <code>cnf/build.bnd</code>（加私有仓库、改编译级别）</td><td>⚠️ 会</td><td>新增 <code>cnf/&lt;厂&gt;.bnd</code> 放自己的配置，bnd 会合并 <code>cnf/*.bnd</code></td></tr><tr><td>新增设备驱动 bundle</td><td>✅ 不会</td><td>标准做法，全部闭源</td></tr><tr><td>新增控制器 bundle</td><td>✅ 不会</td><td>同上</td></tr><tr><td>新增 nature 接口（自己定义 Channel）</td><td>✅ 不会</td><td>在自己的 bundle 里定义，别往 <code>io.openems.edge.ess.api</code> 里加</td></tr><tr><td>修上游 core 的 bug</td><td>❌ 会</td><td>要么等上游修，要么接受"这一个文件开源"——影响面通常只有 1~3 个文件</td></tr><tr><td>把 EPL 源码复制进自己包</td><td>❌ 会</td><td>绝对禁止；只允许 <code>import</code></td></tr></tbody></table></div>
-<blockquote>结论：<strong>"零 EPL 修改"是可达的工程目标</strong>，代价是自建 application 模块 + 自管配置。做到之后，你唯一要开源的只有"上游原样代码"——而那份东西本来就在 GitHub 上，你只要指个 commit 就算履行义务。</blockquote>
+<blockquote><p>结论：<strong>"零 EPL 修改"是可达的工程目标</strong>，代价是自建 application 模块 + 自管配置。做到之后，你唯一要开源的只有"上游原样代码"——而那份东西本来就在 GitHub 上，你只要指个 commit 就算履行义务。</p></blockquote>
 <h3 id="doc-1-3-后端还有个额外红利">1.3 后端还有个额外红利</h3>
 <p><code>Backend</code> 如果<strong>只做 SaaS</strong>（你自己的服务器上跑，不交付给客户），EPL 只在 <code>Distribute</code>（分发）时触发，<strong>SaaS 不构成分发</strong> → 连第 1、2 条义务都不需要。</p>
 <p>但注意：国内光储项目的 Backend 经常要<strong>私有化部署到业主机房</strong>，那就是分发，义务照常。</p>
@@ -1452,7 +2044,7 @@ Bundle-Vendor: Microcare (Destrier Electronics Pty Ltd)</code></pre>
 <h3 id="doc-2-3-自研前端要实现的协议面">2.3 自研前端要实现的协议面</h3>
 <p>好消息是协议全部定义在 EPL 侧（<code>io.openems.common</code>）。你至少要覆盖：</p>
 <div class="table-wrap"><table><thead><tr><th>能力</th><th>对应请求类（EPL 侧路径）</th></tr></thead><tbody><tr><td>认证与订阅</td><td><code>AuthenticateWithPassword</code> / <code>AuthenticateWithToken</code>、<code>SubscribeEdges</code></td></tr><tr><td>实时数据</td><td><code>SubscribeChannels</code> + <code>CurrentData</code> 通知</td></tr><tr><td>历史数据</td><td><code>QueryHistoricTimeseriesData</code> / <code>QueryHistoricTimeseriesEnergy</code></td></tr><tr><td>配置读写</td><td><code>GetEdgeConfig</code>、<code>UpdateComponentConfig</code></td></tr><tr><td>组件元数据</td><td><code>GetChannelsValues</code> / <code>ComponentJsonApi</code></td></tr></tbody></table></div>
-<blockquote>好处：这套 JSON-RPC 协议是<strong>上游的稳定对外契约</strong>（Backend 与 Edge 之间也用它），比 UI 的 TypeScript 内部结构稳定得多，你自研前端反而更容易长期维护。  本节只列"要覆盖哪些能力"。本项目已按此落地了双前端（现场端 + 云端）、协议客户端与登录授权方案，<strong>详见 [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md)</strong>。</blockquote>
+<blockquote><p>好处：这套 JSON-RPC 协议是<strong>上游的稳定对外契约</strong>（Backend 与 Edge 之间也用它），比 UI 的 TypeScript 内部结构稳定得多，你自研前端反而更容易长期维护。</p><p>本节只列"要覆盖哪些能力"。本项目已按此落地了双前端（现场端 + 云端）、协议客户端与登录授权方案，<strong>详见 [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md)</strong>。</p></blockquote>
 <hr/>
 <h2 id="doc-3-必须清理的清单">3. 必须清理的清单</h2>
 <div class="table-wrap"><table><thead><tr><th>对象</th><th>问题</th><th>处置</th></tr></thead><tbody><tr><td><code>ui/</code></td><td>AGPL-3.0</td><td>✅ <strong>已移除</strong>（2026-12-01）：目录整体删除（1644 个文件），并连带清理 CI / docker / gitpod / debian 打包 / dependabot / codecov 中的前端链路，明细见 <code>08-license-and-commercial.md</code> §3.4</td></tr><tr><td><code>io.openems.edge.meter.eastron</code></td><td><code>Proprietary (for now)</code>，无授权</td><td>✅ <strong>已移除</strong>（2026-12-01）：bundle 目录已删，<code>EdgeApp.bndrun</code> 两处引用已摘；<code>io.openems.edge.core</code> 的 <code>EastronMeter</code> App 保留为死链（本项目用自研前端，不走上游 AppManager）。现场若要接 SDM 系列表，按 <code>08-license-and-commercial.md</code> §4.1 自写驱动</td></tr><tr><td><code>io.openems.edge.katek.edcom</code></td><td>LGPL-3.0</td><td>不配 KATEK 电池就不打包（<code>EdgeApp.bndrun</code> 第 178/403 行；eastron 移除后行号前移 2 行）</td></tr><tr><td><code>com.fazecast.jSerialComm</code></td><td>LGPL-3.0 / Apache-2.0 双许可</td><td>显式选 Apache-2.0</td></tr><tr><td><code>javax.jmdns</code>、<code>com.sun.jna</code></td><td>双许可</td><td>同样选 Apache-2.0</td></tr></tbody></table></div>
@@ -1461,7 +2053,7 @@ Bundle-Vendor: Microcare (Destrier Electronics Pty Ltd)</code></pre>
 <h3 id="doc-4-1-JDK-版本由三处决定-跟前端无关">4.1 JDK 版本由三处决定，跟前端无关</h3>
 <div class="table-wrap"><table><thead><tr><th>位置</th><th>内容</th><th>作用</th></tr></thead><tbody><tr><td><code>gradle.properties:1-2</code></td><td><code>java_source=25</code> / <code>java_target=25</code></td><td>Gradle toolchain + <code>options.release</code></td></tr><tr><td><code>cnf/build.bnd:71-73</code></td><td><code>javac.source/target/release: 25</code></td><td>bnd 编译级别</td></tr><tr><td><code>*.bndrun:2</code></td><td><code>-runee: JavaSE-25</code></td><td><strong>运行时</strong>最低要求，三个装配文件都有</td></tr></tbody></table></div>
 <p>前端走的是 <code>ui/package.json</code> + Node，<strong>完全不参与 Java 编译</strong>。砍掉 App 只是删掉 <code>@capacitor/*</code> 这十几个 npm 依赖（<code>ui/package.json:24-42</code>），对 JDK 零影响。</p>
-<blockquote>顺带澄清一个易混点：OpenEMS 里的 "App" 有两个含义——Capacitor 的<strong>移动端 App</strong>（你说不要的那个），和 Edge 的 <code>io.openems.edge.core.appmanager</code>（<strong>边缘侧的"应用商店"机制</strong>，Java 写的，EPL）。后者是 Edge 的功能，不是移动端，别一起删了。</blockquote>
+<blockquote><p>顺带澄清一个易混点：OpenEMS 里的 "App" 有两个含义——Capacitor 的<strong>移动端 App</strong>（你说不要的那个），和 Edge 的 <code>io.openems.edge.core.appmanager</code>（<strong>边缘侧的"应用商店"机制</strong>，Java 写的，EPL）。后者是 Edge 的功能，不是移动端，别一起删了。</p></blockquote>
 <h3 id="doc-4-2-JDK-升级路径-实测时间线-">4.2 JDK 升级路径（实测时间线）</h3>
 <div class="table-wrap"><table><thead><tr><th>阶段</th><th>起止</th><th>依据</th></tr></thead><tbody><tr><td>Java 17</td><td>~ 2024-02-20</td><td>—</td></tr><tr><td><strong>Java 21</strong></td><td><strong>2024-02-21 ~ 2026-10-30</strong></td><td><code>0f0628dd2</code> CI: Update Workflows to use JDK 21（#2550）</td></tr><tr><td><strong>Java 25</strong></td><td><strong>2026-10-31 ~ 现在</strong></td><td><code>7a520d6ac</code> [Common] Update to Java 25 🚀（#3544）</td></tr></tbody></table></div>
 <p><strong>关键事实：Java 25 落地才 1 个月，而且只存在于 `develop`。</strong> 最近一次发布 <code>2026.11.0</code>（2026-10-31 10:34）的提交 <code>3eb006a</code> 早于 Java 25 提交一天，实测其配置仍是：</p>
@@ -1472,7 +2064,7 @@ EdgeApp.bndrun     → -runee: JavaSE-21</code></pre>
 <h3 id="doc-4-3-建议">4.3 建议</h3>
 <div class="table-wrap"><table><thead><tr><th>选项</th><th>评价</th></tr></thead><tbody><tr><td><strong>JDK 21（推荐）</strong></td><td>LTS，支持到 2028+；与 2026.11.0 完全匹配；信创生态成熟</td></tr><tr><td>JDK 25</td><td>LTS，但项目上仅 1 个月；国产 JDK 发行版（毕昇、Dragonwell、Kona）跟进较慢</td></tr><tr><td>JDK 17</td><td>需要改 3 处配置 + 处理依赖（Gradle 9.x 最低 17，部分库已要求 21），<strong>不建议</strong>，收益为零</td></tr></tbody></table></div>
 <p><strong>信创环境是决定性因素</strong>：麒麟 V10 / 统信 UOS + 鲲鹏 / 飞腾 的镜像里，预装和验证最充分的是 OpenJDK 17/21。选 21 能省掉大量适配工作，选 25 你可能是第一个在该平台跑起来的团队。</p>
-<blockquote>如果你确实想统一到 25：等 <code>2026.12.0</code> 发布、观察一个月，再整体 rebase。改动只有 <code>java_source</code> / <code>javac.*</code> / <code>-runee</code> 三处，成本很低，不必现在冒险。</blockquote>
+<blockquote><p>如果你确实想统一到 25：等 <code>2026.12.0</code> 发布、观察一个月，再整体 rebase。改动只有 <code>java_source</code> / <code>javac.*</code> / <code>-runee</code> 三处，成本很低，不必现在冒险。</p></blockquote>
 <hr/>
 <h2 id="doc-5-基线选择">5. 基线选择</h2>
 <h3 id="doc-5-1-上游分支模型">5.1 上游分支模型</h3>
@@ -1510,7 +2102,7 @@ git switch -c vendor/base-2026.11.0 2026.11.0
 # 4. 验证 JDK 要求（应输出 21）
 git show HEAD:gradle.properties | head -2
 git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
-<blockquote><code>git fetch</code> 只读远端、不改工作区，安全。之后的 <code>git push</code> 仍由你本人完成。</blockquote>
+<blockquote><p><code>git fetch</code> 只读远端、不改工作区，安全。之后的 <code>git push</code> 仍由你本人完成。</p></blockquote>
 <hr/>
 <h2 id="doc-6-一页纸-checklist">6. 一页纸 checklist</h2>
 <p><strong>开工前</strong></p>
@@ -1522,7 +2114,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
 <p><strong>长期</strong></p>
 <ul><li>[ ] 建 <code>vendor/main</code> / <code>vendor/release/1.0</code> / <code>vendor/next</code> 三层分支</li><li>[ ] 每季度评估一次上游，只 cherry-pick 关键修复</li><li>[ ] 关注上游 Java 25 的落地情况，<code>2026.12.0</code> 之后再考虑跟进</li></ul></section>
 <section id="10-custom-ui-and-auth"><div class="doc-title">10 自研前端与登录授权<span class="file">10-custom-ui-and-auth.md</span></div><h1 id="doc-10-自研前端与登录授权方案">10 · 自研前端与登录授权方案</h1>
-<blockquote>本篇是<strong>本项目自己的落地方案</strong>，与 06 篇（上游 UI 行为契约）、08/09 篇（协议合规）配套阅读。  上游 <code>ui/</code> 已删除（2026-12-01）。前端一律自研，代码在<strong>独立仓库</strong> <code>C:\dev\Projects\sl-ems-frontend</code>，不进本仓库的 Gradle/bnd 构建链。本篇说明"做成什么样、怎么登录、怎么部署、边界在哪"，协议行为细节见 <a href="#06-ui-and-scenarios">06</a>，法律依据见 <a href="#08-license-and-commercial">08</a> 与 <a href="#09-commercial-baseline">09</a>。</blockquote>
+<blockquote><p>本篇是<strong>本项目自己的落地方案</strong>，与 06 篇（上游 UI 行为契约）、08/09 篇（协议合规）配套阅读。</p><p>上游 <code>ui/</code> 已删除（2026-12-01）。前端一律自研，代码在<strong>独立仓库</strong> <code>C:\dev\Projects\sl-ems-frontend</code>，不进本仓库的 Gradle/bnd 构建链。本篇说明"做成什么样、怎么登录、怎么部署、边界在哪"，协议行为细节见 <a href="#06-ui-and-scenarios">06</a>，法律依据见 <a href="#08-license-and-commercial">08</a> 与 <a href="#09-commercial-baseline">09</a>。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-双前端">双前端</a> · <a href="#doc-edge-console">edge-console</a> · <a href="#doc-cloud-console">cloud-console</a> · <a href="#doc-EmsApi">EmsApi</a> · <a href="#doc-RpcClient">RpcClient</a> · <a href="#doc-DTO">DTO</a> · <a href="#doc-edgeRpc">edgeRpc</a> · <a href="#doc-菜单免登">菜单免登</a> · <a href="#doc-独立登录页">独立登录页</a> · <a href="#doc-IdP">IdP</a> · <a href="#doc-认证">认证</a> · <a href="#doc-授权">授权</a> · <a href="#doc-站点权限">站点权限</a> · <a href="#doc-JWT">JWT</a> · <a href="#doc-mock-模式">mock 模式</a></p></blockquote>
 <h2 id="doc-0-先给结论">0. 先给结论</h2>
 <div class="table-wrap"><table><thead><tr><th>问题</th><th>结论</th></tr></thead><tbody><tr><td>前端要不要分两个？</td><td><strong>分两个应用</strong>：现场配置端 + 云平台管理端，共用一套 monorepo 和共享包</td></tr><tr><td>放哪儿？</td><td><strong>独立仓库</strong> <code>sl-ems-frontend</code>，不放进 <code>io.openems.edge.ui</code>（避免 Node 工具链回流、命名误导、合规边界变脏）</td></tr><tr><td>合规吗？</td><td><strong>合规</strong>：只参考上游 UI 的功能清单，不复制任何源码/组件/样式；DTO 从 EPL 侧 <code>io.openems.common</code> 生成</td></tr><tr><td>用户从哪来？</td><td><strong>不建自己的用户库</strong>，账号唯一来源是老平台（充电运营平台）的 SQLServer <code>sys_user</code></td></tr><tr><td>怎么登录？</td><td><strong>两种方式并存</strong>：老平台菜单免登（主）+ EMS 独立登录页（备），都汇入同一后端认证内核</td></tr><tr><td>要引入 Keycloak 吗？</td><td><strong>不要</strong>。上游默认走 Keycloak，但本项目换成"转发给老平台校验"的实现</td></tr></tbody></table></div>
 <hr/>
@@ -1643,7 +2235,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
      ↓                      ↓
 认证 bundle 拿到 userId → Metadata 按关联表过滤站点 → 用户只看到自己的站</code></pre>
 <div class="table-wrap"><table><thead><tr><th>阶段</th><th>做法</th><th>特点</th></tr></thead><tbody><tr><td>一（快速跑通）</td><td><code>Metadata.Dummy</code> + 菜单权限控制入口</td><td><code>getUserByExternalId</code> 自动建 ADMIN 用户，登录用户均可见全部站点</td></tr><tr><td>二（生产）</td><td>老平台建关联表（如 <code>ems_user_edge</code>），EMS 自研 Metadata 从 SQLServer 读</td><td>按 <code>edgeIds</code> 过滤 <code>getEdges()</code>，实现真正的用户-站点隔离</td></tr></tbody></table></div>
-<blockquote>阶段一不要直接用于生产——Dummy 的 <code>createUser(login, login, login, true)</code> 会给任何通过认证的用户 ADMIN 权限。</blockquote>
+<blockquote><p>阶段一不要直接用于生产——Dummy 的 <code>createUser(login, login, login, true)</code> 会给任何通过认证的用户 ADMIN 权限。</p></blockquote>
 <hr/>
 <h2 id="doc-5-部署与交付">5. 部署与交付</h2>
 <h3 id="doc-5-1-两个前端的落点">5.1 两个前端的落点</h3>
@@ -1652,7 +2244,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
 <p><code>tools/build-debian-package.sh</code> 的 <code>clean_deb_template()</code> 会 <code>git clean</code> 掉未跟踪文件，所以复制时机必须在打包脚本内、清理之后。具体步骤见 <a href="#edge-deployment">Edge 交付说明</a>。</p>
 <h3 id="doc-5-3-端口对照-联调必读-">5.3 端口对照（联调必读）</h3>
 <div class="table-wrap"><table><thead><tr><th>端口</th><th>服务</th><th>谁连</th></tr></thead><tbody><tr><td>8085</td><td>Edge <code>Controller.Api.Websocket</code></td><td><code>edge-console</code></td></tr><tr><td><strong>8082</strong></td><td>Backend <code>Ui.Websocket</code></td><td><code>cloud-console</code></td></tr><tr><td>8078 / 8079</td><td>Felix HTTP / Webconsole</td><td><strong>前端不连</strong>（<code>BackendApp</code> 用 8079，<code>BackendEdgeApp</code> 用 8078）</td></tr><tr><td>8075</td><td><code>b2brest</code></td><td>B2B 对接，非前端</td></tr></tbody></table></div>
-<blockquote>联调必须启动 <code>openems-backend.jar</code>（BackendApp）。<code>openems-backend-edge.jar</code>（BackendEdgeApp）把 <code>uiwebsocket</code> 明确拉黑，永远等不到 8082。 本地无后端时用前端 mock 模式（<code>VITE_USE_MOCK=true</code>）跑 UI，见 <a href="#mock-mode">演示模式说明</a>。</blockquote>
+<blockquote><p>联调必须启动 <code>openems-backend.jar</code>（BackendApp）。<code>openems-backend-edge.jar</code>（BackendEdgeApp）把 <code>uiwebsocket</code> 明确拉黑，永远等不到 8082。</p><p>本地无后端时用前端 mock 模式（<code>VITE_USE_MOCK=true</code>）跑 UI，见 <a href="#mock-mode">演示模式说明</a>。</p></blockquote>
 <hr/>
 <h2 id="doc-6-合规边界-与-08-09-篇对齐-">6. 合规边界（与 08/09 篇对齐）</h2>
 <div class="table-wrap"><table><thead><tr><th>红线</th><th>本项目做法</th></tr></thead><tbody><tr><td>上游 <code>ui/</code> 是 AGPL-3.0</td><td>只参考功能清单，<strong>不复制</strong>源码 / 组件 / 样式 / D3 图表实现</td></tr><tr><td>DTO 类型来源</td><td>从 EPL 侧 <code>io.openems.common/.../jsonrpc/{base,request,response,notification}</code> 的消息契约生成</td></tr><tr><td>视觉 token</td><td>只取老平台（MIT）的色值/尺寸<strong>数值</strong>，不复制样式表或业务代码</td></tr><tr><td>独立程序判定</td><td>前端与后端是两个独立制品，仅通过 WebSocket 网络通信——不构成 AGPL 的"结合成一个作品"（<a href="#09-commercial-baseline">09 §2.1</a>）</td></tr><tr><td>Node 工具链</td><td>不引入本仓库；前端独立仓库、独立 CI</td></tr><tr><td>bundle 装配</td><td>新增认证 bundle 用自建 application 模块 + <code>cnf/&lt;vendor&gt;.bnd</code>，不改上游 <code>bndrun</code>（<a href="#08-license-and-commercial">08 §1.1</a>）</td></tr><tr><td>依赖扫描</td><td>发布前 <code>pnpm licenses</code> 确认无 AGPL 传递依赖</td></tr></tbody></table></div>
@@ -1660,12 +2252,12 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
 <h2 id="doc-7-实施状态与顺序">7. 实施状态与顺序</h2>
 <div class="table-wrap"><table><thead><tr><th>阶段</th><th>内容</th><th>状态</th></tr></thead><tbody><tr><td>P0</td><td>前端骨架、双端应用、协议层、mock 模式</td><td>✅ 已完成（<code>sl-ems-frontend</code>，typecheck/build 全通过）</td></tr><tr><td>P1</td><td>老平台提供 <code>/ems/auth/verify</code> + <code>/ems/auth/login</code>；新增认证 bundle；前端 URL token 免登 + 登录页改造</td><td>待实施</td></tr><tr><td>P2</td><td>关联表 + 自研 SQLServer Metadata，做用户-站点权限隔离</td><td>待实施</td></tr><tr><td>P3</td><td>真实设备/历史数据联调，补齐告警、通道配置等页面</td><td>待实施</td></tr></tbody></table></div>
 <p><strong>P1 内部顺序</strong>：老平台接口 → 认证 bundle → 前端改造（可与前两步并行）。前端改造不依赖后端就绪，可先用 mock 验证。</p>
-<blockquote>本篇只交代"做什么"与阶段顺序。每个阶段的具体任务拆解、交付物、验收标准、三线并行关系与风险登记册，见 <a href="#11-development-plan">11 · 项目开发计划</a>。</blockquote>
+<blockquote><p>本篇只交代"做什么"与阶段顺序。每个阶段的具体任务拆解、交付物、验收标准、三线并行关系与风险登记册，见 <a href="#11-development-plan">11 · 项目开发计划</a>。</p></blockquote>
 <hr/>
 <h2 id="doc-8-本篇关键文件">8. 本篇关键文件</h2>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>sl-ems-frontend/README.md</code></td><td>前端仓库总览、快速开始</td></tr><tr><td><code>sl-ems-frontend/docs/protocol.md</code></td><td>JSON-RPC 契约要点与踩坑记录</td></tr><tr><td><code>sl-ems-frontend/docs/dual-login-modes.md</code></td><td>双登录方式的详细可行性分析与接口契约</td></tr><tr><td><code>sl-ems-frontend/docs/authentication-and-integration.md</code></td><td>Keycloak 澄清与最终认证架构</td></tr><tr><td><code>sl-ems-frontend/docs/edge-deployment.md</code></td><td>现场端随 Debian 包交付</td></tr><tr><td><code>sl-ems-frontend/docs/mock-mode.md</code></td><td>本地演示模式</td></tr><tr><td><code>../io.openems.backend.authentication.api/src/.../AuthUserPasswordAuthenticationService.java</code></td><td>可替换的认证服务接口（EPL）</td></tr><tr><td>老平台 <code>IframePageView.vue:48-55</code></td><td><code>${token}</code> 占位符原生支持（菜单免登的基础）</td></tr></tbody></table></div></section>
 <section id="11-development-plan"><div class="doc-title">11 项目开发计划<span class="file">11-development-plan.md</span></div><h1 id="doc-11-项目开发计划">11 · 项目开发计划</h1>
-<blockquote>本篇承接 <a href="#10-custom-ui-and-auth">10 · 自研前端与登录授权方案</a>。第 10 篇回答"做成什么样"，本篇回答"按什么顺序做、每步交付什么、做到什么程度算完成"。  计划覆盖<strong>三条工作线</strong>：老平台（充电运营平台）后端、OpenEMS 后端（本项目二开分支）、自研前端仓库 <code>sl-ems-frontend</code>。前端骨架与 mock 模式（P0）已完成，本篇从 P1 开始展开。</blockquote>
+<blockquote><p>本篇承接 <a href="#10-custom-ui-and-auth">10 · 自研前端与登录授权方案</a>。第 10 篇回答"做成什么样"，本篇回答"按什么顺序做、每步交付什么、做到什么程度算完成"。</p><p>计划覆盖<strong>三条工作线</strong>：老平台（充电运营平台）后端、OpenEMS 后端（本项目二开分支）、自研前端仓库 <code>sl-ems-frontend</code>。前端骨架与 mock 模式（P0）已完成，本篇从 P1 开始展开。</p><p><strong>本篇关键术语</strong>（点击跳到 <a href="#00-技术名词说明">00 技术名词说明</a>）：<a href="#doc-S0-S6">S0~S6</a> · <a href="#doc-三线并行">三线并行</a> · <a href="#doc-契约冻结">契约冻结</a> · <a href="#doc-edge-console">edge-console</a> · <a href="#doc-mock-模式">mock 模式</a> · <a href="#doc-JWT">JWT</a> · <a href="#doc-service-ranking">service.ranking</a> · <a href="#doc-UNSATISFIED">UNSATISFIED</a> · <a href="#doc-JDK">JDK</a> · <a href="#doc-assembleEdge">assembleEdge</a> · <a href="#doc-resolve-EdgeApp">resolve.EdgeApp</a> · <a href="#doc-pnpm">pnpm</a></p></blockquote>
 <h2 id="doc-0-一页看懂整体计划">0. 一页看懂整体计划</h2>
 <h3 id="doc-0-1-开发总方向">0.1 开发总方向</h3>
 <p>四句话概括，后面所有阶段都服从这四条：</p>
@@ -1712,7 +2304,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
 <ul><li>代码注释、Javadoc、commit message、文档一律<strong>中文</strong>；标识符（类名/方法名/变量名/ChannelId）保持英文。</li><li>上游文件只在改到时增量翻译改动区域的注释，不做全仓库批量翻译。</li><li><strong>禁止 `git push`</strong>（含强制推送），只本地 <code>git add</code> / <code>git commit</code>，推送由用户自行完成。</li><li>每个阶段结束单独提交一次，commit 前缀用 <code>[Auth]</code> / <code>[Web]</code> / <code>[Docs]</code> / <code>[Bundle]</code> 区分工作线。</li></ul>
 <h3 id="doc-1-3-验证命令速查">1.3 验证命令速查</h3>
 <div class="table-wrap"><table><thead><tr><th>场景</th><th>命令</th></tr></thead><tbody><tr><td>前端类型检查</td><td><code>cd C:\dev\Projects\sl-ems-frontend &amp;&amp; pnpm typecheck</code></td></tr><tr><td>前端构建</td><td><code>pnpm build</code>（<code>dev:cloud</code> = 5175，<code>dev:edge</code> = 5174）</td></tr><tr><td>OpenEMS 编译</td><td><code>.\gradlew.bat assembleEdge</code> / <code>buildBackend</code></td></tr><tr><td>OSGi 解析</td><td><code>.\gradlew.bat :io.openems.backend.application:resolve.BackendApp</code></td></tr><tr><td>端口确认</td><td>`netstat -ano \</td><td>findstr :8082`</td></tr><tr><td>文档重建</td><td><code>cd C:\dev\Projects\openems\docs\zh &amp;&amp; python build.py</code></td></tr></tbody></table></div>
-<blockquote>构建 JDK 用 <code>C:\dev\JDK\jdk-21.0.9+10</code>（系统 <code>JAVA_HOME</code> 默认指向 JDK 11，CLI 构建必须显式覆盖）。</blockquote>
+<blockquote><p>构建 JDK 用 <code>C:\dev\JDK\jdk-21.0.9+10</code>（系统 <code>JAVA_HOME</code> 默认指向 JDK 11，CLI 构建必须显式覆盖）。</p></blockquote>
 <h3 id="doc-1-4-每阶段的-完成定义-DoD-">1.4 每阶段的"完成定义"（DoD）</h3>
 <p>一个阶段只有同时满足下面四条才算完成：</p>
 <ol><li>交付物已落地到对应仓库并能编译/构建通过；</li><li>验收标准里列的检查项全部有实际结果（命令输出或截图）；</li><li>涉及的配置、接口契约已同步进文档；</li><li>代码已本地提交（不推送），commit message 为中文。</li></ol>
@@ -1747,10 +2339,10 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
 <p><strong>前置</strong>：S0 完成；老平台 verify/login 接口可调用。</p>
 <h4 id="doc-S1-A-老平台侧-A-线-">S1-A · 老平台侧（A 线）</h4>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>任务</th><th>说明</th></tr></thead><tbody><tr><td>S1-A1</td><td>新增 <code>EmsAuthController.java</code></td><td>放在 <code>jeecg-boot-module-system</code> 的 <code>org.jeecg.modules.ems.controller</code> 包下</td></tr><tr><td>S1-A2</td><td>实现 <code>POST /ems/auth/verify</code></td><td>读 <code>X-Access-Token</code> 头 → 复用 <code>ShiroRealm.checkUserTokenIsEffect()</code> 的查库 + Redis 逻辑 → 返回 userId/username/edgeIds</td></tr><tr><td>S1-A3</td><td>实现 <code>POST /ems/auth/login</code></td><td>内部复用现有 <code>PasswordUtil.encrypt</code> 校验 + <code>JwtUtil.sign</code> 签 JWT；<strong>屏蔽 AES-GCM + X-Sign 细节</strong>，直接收明文密码（内网 + HTTPS + 限流）</td></tr><tr><td>S1-A4</td><td>加防暴力破解</td><td>同 IP 失败次数限流（复用 jeecg 现有 Redis 计数或 Spring 限流），验证码按安全要求选配</td></tr><tr><td>S1-A5</td><td>接口加内网访问限制</td><td>仅允许 EMS 后端 IP，不暴露公网</td></tr></tbody></table></div>
-<blockquote>参考现成模式：<code>CasClientController.java:78-81</code> 的"外部身份 → 签发 JWT → 写 Redis"，<code>JwtUtil.sign</code> + <code>PREFIX_USER_TOKEN</code> 可直接复用。</blockquote>
+<blockquote><p>参考现成模式：<code>CasClientController.java:78-81</code> 的"外部身份 → 签发 JWT → 写 Redis"，<code>JwtUtil.sign</code> + <code>PREFIX_USER_TOKEN</code> 可直接复用。</p></blockquote>
 <h4 id="doc-S1-B-OpenEMS-后端侧-B-线-">S1-B · OpenEMS 后端侧（B 线）</h4>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>任务</th><th>说明</th></tr></thead><tbody><tr><td>S1-B1</td><td>新建 bundle <code>io.openems.backend.authentication.jeecg</code></td><td>目录/<code>.classpath</code>/<code>bnd.bnd</code>/<code>readme.adoc</code>，结构照 <code>io.openems.backend.authentication.oauth2</code></td></tr><tr><td>S1-B2</td><td>实现 <code>AuthUserPasswordAuthenticationService</code></td><td>三方法：<code>authenticateWithToken</code> 调 <code>/ems/auth/verify</code>；<code>authenticateWithPassword</code> 调 <code>/ems/auth/login</code> 后转 verify；<code>logout</code> 建议 no-op（EMS 不是会话所有者）</td></tr><tr><td>S1-B3</td><td>返回 <code>PasswordAuthenticationResult</code></td><td><code>new PasswordAuthenticationResult(userId, login, token)</code>，<code>userId</code> 用 S0-4 冻结的映射键</td></tr><tr><td>S1-B4</td><td>写 <code>Config.java</code></td><td>配置老平台 base URL、接口超时、可选固定 token；<code>ConfigurationPolicy.REQUIRE</code></td></tr><tr><td>S1-B5</td><td>自建 application 模块 + <code>cnf/&lt;vendor&gt;.bnd</code></td><td><strong>不改</strong> <code>BackendApp.bndrun</code>；新 bndrun 里纳入新 bundle，排除上游 <code>authentication.oauth2</code> 避免两个实现竞争</td></tr><tr><td>S1-B6</td><td>配齐 8082 的 4 个必需组件</td><td><code>JsonRpcRequestHandler</code>（Core 自带）、<code>Metadata.Dummy</code>、<code>Edge.Manager</code>、<code>Timedata.Dummy</code>，缺一个 8082 都不会监听</td></tr><tr><td>S1-B7</td><td>本地验证 8082 监听</td><td>`netstat -ano \</td><td>findstr :8082<code>，确认 </code>0.0.0.0:8082 LISTENING`</td></tr></tbody></table></div>
-<blockquote>易踩坑：用户之前跑的 <code>openems-backend-edge.jar</code>（BackendEdgeApp）在 <code>-runblacklist</code> 里明确排除了 <code>uiwebsocket</code>，<strong>永远等不到 8082</strong>。联调必须启动 <code>openems-backend.jar</code>（BackendApp）或自建的 vendor app。</blockquote>
+<blockquote><p>易踩坑：用户之前跑的 <code>openems-backend-edge.jar</code>（BackendEdgeApp）在 <code>-runblacklist</code> 里明确排除了 <code>uiwebsocket</code>，<strong>永远等不到 8082</strong>。联调必须启动 <code>openems-backend.jar</code>（BackendApp）或自建的 vendor app。</p></blockquote>
 <h4 id="doc-S1-C-联调验证-A-B-会合-">S1-C · 联调验证（A+B 会合）</h4>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>任务</th></tr></thead><tbody><tr><td>S1-C1</td><td>curl 直调两个老平台接口，核对返回字段与契约完全一致</td></tr><tr><td>S1-C2</td><td>用 JSON-RPC 客户端（前端 mock 关闭）发 <code>AuthenticateWithTokenRequest</code>，确认返回 success + token + user</td></tr><tr><td>S1-C3</td><td>发 <code>AuthenticateWithPasswordRequest</code>，确认同一会话路径</td></tr></tbody></table></div>
 <p><strong>交付物</strong>：两个老平台接口 + 认证 bundle + vendor application + 8082 可用 + 单元测试。</p>
@@ -1812,7 +2404,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2</code></pre>
 <hr/>
 <h2 id="doc-5-计划与既有文档的对应关系">5. 计划与既有文档的对应关系</h2>
 <div class="table-wrap"><table><thead><tr><th>文档</th><th>定位</th></tr></thead><tbody><tr><td><a href="#10-custom-ui-and-auth">10 · 自研前端与登录授权方案</a></td><td><strong>做什么</strong>：双前端架构、两种登录、权限模型、部署边界（已定稿）</td></tr><tr><td><a href="#11-development-plan">本篇 · 项目开发计划</a></td><td><strong>怎么做</strong>：阶段拆分、任务清单、验收标准、依赖与风险</td></tr><tr><td><a href="#protocol">前端协议对接说明</a></td><td>协议字段逐条实证与踩坑记录</td></tr><tr><td><a href="#dual-login-modes">双登录方式详细分析</a></td><td>方式①/②的接口契约与时序图细节</td></tr><tr><td><a href="#mock-mode">演示模式说明</a></td><td>无后端时的 UI 验证手段</td></tr><tr><td><a href="#edge-deployment">Edge 交付说明</a></td><td>S5 的打包步骤细节</td></tr><tr><td><a href="#06-ui-and-scenarios">06 · 上游 UI 行为契约</a></td><td>上游功能清单（仅参考，不复制代码）</td></tr><tr><td><a href="#09-commercial-baseline">09 · 商用落地与基线选择</a></td><td>合规边界与闭源要求</td></tr></tbody></table></div>
-<blockquote>本篇的阶段编号（S0~S6）与第 10 篇的实施状态（P0~P3）是<strong>细化关系</strong>：S0/S1/S2 属于 P1，S3/S5 属于 P3，S4 属于 P2，S6 为新增的生产化阶段。</blockquote>
+<blockquote><p>本篇的阶段编号（S0~S6）与第 10 篇的实施状态（P0~P3）是<strong>细化关系</strong>：S0/S1/S2 属于 P1，S3/S5 属于 P3，S4 属于 P2，S6 为新增的生产化阶段。</p></blockquote>
 <hr/>
 <h2 id="doc-6-下一步建议">6. 下一步建议</h2>
 <p>按依赖顺序，<strong>现在就可以启动</strong>的是三件互不阻塞的事：</p>

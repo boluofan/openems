@@ -1,6 +1,8 @@
 # 02 · Edge 运行时与组件模型
 
 > 这一篇解释"1 秒里到底发生了什么"。看懂它，再复杂的控制器也只是"在这个节拍里读写几个通道"。
+> §2 用 Spring Boot 类比解释 OSGi/Felix 这套框架，不熟悉 OSGi 的读者建议先读它。
+> **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[OSGi](./00-技术名词说明.md#OSGi) · [Felix](./00-技术名词说明.md#Apache Felix) · [bundle](./00-技术名词说明.md#bundle) · [SCR](./00-技术名词说明.md#SCR) · [Cycle](./00-技术名词说明.md#Cycle) · [CycleWorker](./00-技术名词说明.md#CycleWorker) · [Channel](./00-技术名词说明.md#Channel) · [双缓冲](./00-技术名词说明.md#双缓冲) · [processImage](./00-技术名词说明.md#processImage) · [setNextWrite](./00-技术名词说明.md#setNextWrite) · [Doc](./00-技术名词说明.md#Doc) · [StateChannel](./00-技术名词说明.md#StateChannel) · [Scheduler](./00-技术名词说明.md#Scheduler) · [_sum/State](./00-技术名词说明.md#_sum/State)
 
 ## 1. 运行时由谁驱动
 
@@ -23,7 +25,77 @@ graph LR
 - **CycleWorker**：负责"什么时候干活"，一个死循环线程，`getCycleTime()` 默认 1000ms
 - **EventAdmin**：负责"通知谁"，**同步**派发，谁监听谁就在当前线程里执行
 
-## 2. 一个 Cycle 的完整时序（核心）
+## 2. OSGi/Felix 是什么：用 Spring Boot 类比理解
+
+### 2.1 先定性：规范、实现、框架、工具
+
+最常混淆的是"OSGi"和"Felix"的关系——就像 JDBC 与 MySQL 驱动、Servlet 与 Tomcat：
+
+| 名词 | 本质 | 在本仓库的角色 | Spring Boot 里的类比 |
+|-|-|-|-|
+| **Java** | 编程语言 | 写驱动、控制器用的语言 | 同样是 Java |
+| **OSGi** | 一套**模块化规范**（OSGi Alliance 制定） | 定义 bundle、生命周期、服务注册表等规则 | 类似 Jakarta EE / Servlet 规范；更贴近 JPMS 模块系统 |
+| **Apache Felix** | OSGi 规范的**实现**（一组 Java jar） | 运行时框架，加载 bundle、管理组件 | Spring IoC 容器（管理生命周期与依赖）+ 内嵌 Web 容器 |
+| **SCR / Declarative Services** | OSGi 的组件编程模型 | 解释 `@Component` / `@Reference` / `@Activate` | Spring 的 `@Component` / `@Autowired` / `@PostConstruct` |
+| **ConfigAdmin / Metatype / FileInstall** | OSGi 标准服务 | 读取 `felix.cm.dir/*.config`，动态创建设备实例 | `@ConfigurationProperties` + 配置中心 + 配置刷新 |
+| **EventAdmin** | 事件发布/订阅总线 | Cycle 各阶段 Topic、告警广播 | `ApplicationEventPublisher` + `@EventListener` |
+| **Webconsole** | 运行时管理界面 | 看组件状态、在线改配置 | Spring Boot Actuator |
+| **bnd / Bndtools** | **构建工具**（不是运行时） | 从 `bnd.bnd` 生成 `MANIFEST.MF`、解析 bundle 依赖 | Gradle + Spring Boot Gradle 插件（但 bnd 还负责模块装配，职责更重） |
+
+一句话：**OSGi 是规范，Felix 是实现，SCR 是组件模型，bnd 是构建工具**。OpenEMS Edge 就是一个普通 Java 进程——`java -Dfelix.cm.dir=/etc/openems/ -jar openems-osgi.jar`（见 `io.openems.edge.application/readme.md`）。
+
+### 2.2 注解对照：从 Spring 视角看 SCR
+
+下面"5. 组件模型"一节表格里的注解，换个角度再列一次：
+
+| OpenEMS / OSGi | Spring Boot | 说明 |
+|-|-|-|
+| `@Component(name="...", immediate=true)` | `@Component("...")` | 声明组件；`immediate=true` 表示配置一到位就激活 |
+| `@Designate(ocd=Config.class, factory=true)` | `@ConfigurationProperties` + 多实例配置 | 绑定配置接口；`factory=true` 允许按 Component-ID 创建多个实例 |
+| `@Reference(target="(&(id=meter0)(enabled=true))")` | `@Qualifier("meter0")` + 条件注入 | 按属性过滤器注入依赖组件，找不到就不激活 |
+| `@Activate` / `@Deactivate` | `@PostConstruct` / `@PreDestroy` | 生命周期回调 |
+| OSGi Service Registry | Spring IoC 容器 | 服务的注册与查找中心 |
+
+### 2.3 本质差异：模块化隔离 vs 扁平类路径
+
+类比只能帮助理解，两者有一处根本不同——**Bundle 有独立 ClassLoader**：
+
+```mermaid
+graph LR
+    subgraph OSGi["OSGi / OpenEMS：模块化隔离"]
+        direction TB
+        B1["Bundle A<br/>独立 ClassLoader"]
+        B2["Bundle B<br/>独立 ClassLoader"]
+        B3["Bundle C<br/>独立 ClassLoader"]
+        B1 -. "Import-Package<br/>显式声明" .-> B2
+        B2 -. "服务接口" .-> B3
+    end
+    subgraph Spring["Spring Boot：扁平类路径"]
+        direction TB
+        JAR["一个 fat jar · 单一 ClassLoader"]
+        A1["应用类"]
+        A2["spring-boot.jar"]
+        A3["驱动 jar（全部可见）"]
+        JAR --- A1
+        JAR --- A2
+        JAR --- A3
+    end
+```
+
+这些差异的实际影响：
+
+1. **依赖冲突可控**：213 个 Edge bundle 里很多带第三方协议库。Spring Boot 扁平类路径下，两个驱动依赖同一个库的不同版本就会冲突；OSGi 里每个 bundle 有自己的 ClassLoader + 版本化的 `Import-Package`，互不干扰。
+2. **按需装配**：同一个 Edge 镜像，现场接哪种设备由 `EdgeApp.bndrun` 的 `-runbundles` 决定；Spring Boot 通常打 fat jar 全带上，靠 profile / 条件 Bean 做裁剪，粒度没这么细。
+3. **组件在线启停**：改 `.cfg` 后 ConfigAdmin + SCR 在不重启进程的前提下重建组件（就是 [01](./01-architecture-overview.md) §6"改配置 → 组件重建"链路的本质）。Spring Boot 里等价操作通常要 Actuator refresh 或重启容器。
+4. **Nature 天然映射 OSGi 服务**：[03](./03-device-and-control.md) 讲的"加设备只新增 bundle"靠的是服务注册表 + 显式接口声明；Spring Boot 用 `@Autowired` 按类型注入也能做，但没有 bundle 级的模块边界与依赖隔离。
+
+### 2.4 为什么 EMS 领域选 OSGi 而不是 Spring Boot
+
+官方维护者给出的选型理由（社区帖，见本篇末"出处"）：设备种类多、控制算法多，正好匹配 OSGi bundle 的"按需装载"；硬件虽同类但能力抽象统一（也就是 Nature），契合 service/provider 架构；代码库大、开发者多，严格的接口/实现分离避免面条代码；选型还受 Eclipse SmartHome / openHAB 成功经验影响。
+
+代价也要知道：**依赖是运行时的，编译期发现不了**——服务缺失时组件只是"不激活"，现场表现为"配了但没起来"，要去 Felix Webconsole 看组件状态；`Import-Package` 漏写会在运行时抛 `ClassNotFoundException`；"父接口必须显式写全"（见 [03](./03-device-and-control.md)）也是同一类问题。
+
+## 3. 一个 Cycle 的完整时序（核心）
 
 `CycleWorker.forever()` 的 8 个阶段是硬编码顺序，任何组件都不能插队：
 
@@ -91,7 +163,7 @@ triggerEvent(TOPIC_CYCLE_AFTER_WRITE);
 
 这是工控系统的底线：宁可某个功能失效并报警，也不能整个系统停摆。
 
-## 3. Channel：双缓冲的数据总线
+## 4. Channel：双缓冲的数据总线
 
 每个组件持有若干个 Channel，每个 Channel 内部有两个值：
 
@@ -131,7 +203,7 @@ this.channel(ChannelId.X).setNextValue(v);
 
 **状态通道（StateChannel）**是特殊 Channel，值为 `Level` 枚举（OK / INFO / WARNING / FAULT），组件的所有异常都以状态通道形式暴露，最终汇总到 `_sum/State`，UI 顶部那盏"系统状态灯"就是它。
 
-## 4. 组件模型：一个设备是怎么被装起来的
+## 5. 组件模型：一个设备是怎么被装起来的
 
 ```mermaid
 sequenceDiagram
@@ -170,7 +242,7 @@ sequenceDiagram
 
 **配置持久化**：所有组件配置以 Felix ConfigAdmin 格式落在 `felix.cm.dir`（默认 `c:/openems/config`）目录下，一个组件一个 `.config` 文件。所以"改配置"本质是**改文件 + 重建实例**，这也解释了为什么 UI 保存后组件会重启。
 
-## 5. ComponentManager：组件的"户籍科"
+## 6. ComponentManager：组件的"户籍科"
 
 `io.openems.edge.common.component.ComponentManager` 是所有组件的注册表，最常用的四个方法：
 
@@ -183,7 +255,7 @@ EdgeConfig getEdgeConfig();                                     // 全量配置�
 
 **用得多，但要注意**：`getComponent()` 在 `run()` 里每秒钟调用会带来字符串查找开销，高频路径应缓存引用（或在 `@Activate` 里解析一次）。这也是为什么越来越多控制器改用 `@GenerateTargetsFromReferences` 生成强类型引用目标。
 
-## 6. Scheduler：控制器的执行顺序
+## 7. Scheduler：控制器的执行顺序
 
 控制器之间没有直接调用，**执行先后完全由 Scheduler 决定**，这本身就是一种"隐式耦合"，必须显式设计：
 
@@ -206,7 +278,7 @@ flowchart LR
 
 原则：**约束越"硬"的越靠后**，因为后执行的会覆盖先执行的写入值，让安全策略拥有最终否决权。
 
-## 7. Edge 启动过程（从进程到可服务）
+## 8. Edge 启动过程（从进程到可服务）
 
 ```mermaid
 sequenceDiagram
@@ -230,7 +302,7 @@ sequenceDiagram
 
 到这一步，即使云端不可达，Edge 也已经能独立完成全部现场控制——上云只是附加能力。
 
-## 8. 内存与性能约束（写代码时必须想着）
+## 9. 内存与性能约束（写代码时必须想着）
 
 Edge 跑在 1GB RAM、2 核的设备上，所以：
 
@@ -243,7 +315,7 @@ Edge 跑在 1GB RAM、2 核的设备上，所以：
 
 **判断"这段代码能不能放 run() 里"的标准**：如果它可能耗时超过 10ms，就必须挪到 Worker / Executor 里异步做，`run()` 只负责读结果。
 
-## 9. 本篇涉及的关键文件
+## 10. 本篇涉及的关键文件
 
 | 文件 | 作用 |
 |-|-|
@@ -255,3 +327,12 @@ Edge 跑在 1GB RAM、2 核的设备上，所以：
 | `io.openems.edge.common/src/io/openems/edge/common/component/ComponentManager.java` | 组件注册表接口 |
 | `io.openems.edge.core/src/io/openems/edge/core/sum/SumImpl.java` | 全局汇总逻辑 |
 | `io.openems.edge.scheduler.api/.../Scheduler.java` | 调度器接口 |
+| `io.openems.edge.application/EdgeApp.bndrun` | `-runfw`（Felix 7.0.5）与各 OSGi 服务的装配清单 |
+| `io.openems.edge.application/readme.md` | Edge 启动命令（普通 Java 进程 + Felix） |
+| `io.openems.edge.controller.ess.balancing/src/.../ControllerEssBalancingImpl.java:30-48` | `@Component` / `@Reference` 的真实写法 |
+
+### 出处
+
+- 官方文档 `doc/modules/ROOT/pages/edge/architecture.adoc` §"High-Level programming language"：Edge/Backend 均为 Java，硬实时不在 EMS 职责范围。
+- 官方社区帖 `community.openems.io/t/reasoning-behind-usage-of-eclipse-ide-in-combination-with-osgi-bundles/861`（Stefan Feilmeier）：选择 Java 与 OSGi 的理由。
+- 本仓库 `io.openems.edge.application/EdgeApp.bndrun:1, 23-27, 510-519`：Felix Framework 7.0.5、SCR、ConfigAdmin、EventAdmin、FileInstall、Metatype 的版本与 startlevel。
