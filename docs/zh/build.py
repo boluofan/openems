@@ -29,6 +29,7 @@ DOCS = [
     ("09-commercial-baseline.md", "09 商用落地与基线选择"),
     ("10-custom-ui-and-auth.md", "10 自研前端与登录授权"),
     ("11-development-plan.md", "11 项目开发计划"),
+    ("12-integration-contract.md", "12 三方对接契约"),
 ]
 
 

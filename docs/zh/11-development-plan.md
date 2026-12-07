@@ -376,6 +376,7 @@ flowchart TD
 |---|---|
 | [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md) | **做什么**：双前端架构、两种登录、权限模型、部署边界（已定稿） |
 | [本篇 · 项目开发计划](./11-development-plan.md) | **怎么做**：阶段拆分、任务清单、验收标准、依赖与风险 |
+| [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（待审核，含待确认清单） |
 | [前端协议对接说明](../../../sl-ems-frontend/docs/protocol.md) | 协议字段逐条实证与踩坑记录 |
 | [双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md) | 方式①/②的接口契约与时序图细节 |
 | [演示模式说明](../../../sl-ems-frontend/docs/mock-mode.md) | 无后端时的 UI 验证手段 |

@@ -18,7 +18,7 @@
 | **你新增的自研 bundle** | 你自己的协议 | ✅ 完全闭源 | 不得复制 EPL 源码进去 |
 | **OpenEMS UI**（`ui/`） | **AGPL-3.0** | ❌ **不行** | 改动即须开源整个前端；或不用它 |
 | `io.openems.edge.meter.eastron` | `Proprietary (for now)` | ❌ **禁止使用** | 无授权即不可用；**本仓库已移除**，需要时自写驱动（§4.1.1） |
-| `io.openems.edge.katek.edcom` | **LGPL-3.0** | ⚠️ 有条件 | 动态链接 + 允许替换；整机产品还有反 Tivoization 要求 |
+| `io.openems.edge.katek.edcom` | **LGPL-3.0** | ✅ 已排除 | 与 KACO 驱动一并从 `EdgeApp.bndrun` 摘除；源码目录保留但不装配、不分发 |
 
 **一句话策略**：`Edge/Backend 二开 + 自有模块闭源 + 前端自研（或前端开源）` —— 这是这个协议组合下唯一干净的商业化路径。
 
@@ -65,9 +65,9 @@ Java 源文件**没有**逐文件协议头（`grep "Eclipse Public License" --in
 - `io.openems.edge.katek.edcom/bnd.bnd` → LGPL-3.0（KATEK 的 BMS 通信库，`com.ed.*` 包）
 - `io.openems.edge.meter.eastron/bnd.bnd` → `Proprietary (for now)`，`Bundle-Vendor` 是 `Microcare (Destrier Electronics Pty Ltd)`
 
-> ⚠️ 上游（`2026.11.0`）的默认发行装配里**两个都带着**：`EdgeApp.bndrun` 原第 180/408 行是 katek、原第 188/415 行是 eastron。也就是说**上游构建出来的 Edge 发行包自带一个无授权私有 bundle**。（eastron 已移除后，本仓库中 katek 现位于第 178/403 行。）
+> ⚠️ 上游（`2026.11.0`）的默认发行装配里**两个都带着**：`EdgeApp.bndrun` 原第 180/408 行是 katek、原第 188/415 行是 eastron。也就是说**上游构建出来的 Edge 发行包自带一个无授权私有 bundle**。
 >
-> **本仓库状态**：`eastron` 已于 2026-12-01 移除（目录 + 装配两处），详见 §4.1；`katek` 暂未处理（不用 KATEK 电池时应在自建 bndrun 中排除）。注意：移除后 katek 的行号不变（它在 eastron 之前），但 eastron 之后的条目整体前移。
+> **本仓库状态**：`eastron` 已于 2026-12-01 移除（目录 + 装配两处，提交 `77de65c705`），详见 §4.1；`katek` 与唯一消费者 `io.openems.edge.kaco.blueplanet.hybrid10` 已于 2026-12-07 一并从 `EdgeApp.bndrun` 的 `-runrequires` / `-runbundles` 摘除，**源码目录保留、不删除**，详见 §4.2。剩余两个 KACO bundle（`batteryinverter.kaco.blueplanetgridsave`、`pvinverter.kaco.blueplanet`）走 Modbus，不依赖 EDCOM，予以保留。
 
 ### 1.3 协议变更历史（很重要）
 
@@ -290,17 +290,25 @@ flowchart TD
 **工作量参考**：单款表约 1~2 人天（含现场读数验证）；两款表共用一套骨架，第二款通常半天。
 
 
-### 4.2 `io.openems.edge.katek.edcom` — 不用就别打包
+### 4.2 `io.openems.edge.katek.edcom` — ✅ 已排除装配
 
-LGPL-3.0 允许你动态链接（OSGi bundle 之间就是动态链接），要求是：
+**这个 bundle 是什么**：KATEK Memmingen GmbH 的 **EDCOM 8.1 协议 Java 库**（版权归 KATEK，LGPL-3.0），由 FENECON 包装成 OSGi bundle。它**不实现任何 OpenEMS 组件**，只提供底层协议栈：通过 TCP 9760 端口 + mDNS（`_centurio._tcp.local.`）发现并连接 KATE/KACO 的 10 kW 混合逆变器，做设备发现、读运行数据/参数、写配置与控制命令、事件通知。唯一消费者是 `io.openems.edge.kaco.blueplanet.hybrid10`（KACO blueplanet hybrid 10 驱动）；`com.ed.*` 包就是 KATEK 原码，每个 Java 文件头部都带 LGPL 声明。
 
-- 保留声明、附上 LGPL 全文；
-- 允许最终用户**替换**这个库（OSGi 里就是能替换 bundle，天然满足）；
-- 你若修改了该库本身，修改部分须 LGPL。
+**如果要用它，LGPL 的义务是**（动态链接场景，OSGi 天然满足）：保留声明、附 LGPL 全文；允许最终用户**替换**库（OSGi 可替换 bundle）；你若改了库本身，修改部分须 LGPL。另有针对 **User Product** 的反 Tivoization 条款（LGPLv3 §4 Installation Information）：面向消费者的整机须提供"安装并运行修改后版本"所需信息（固件签名不锁死、允许侧载 bundle）。工控柜/工商业储能一般不算 User Product，风险低；户用一体机要留意。
 
-**但 LGPL-3.0 有一条针对"User Product"的反 Tivoization 条款（§4 Installation Information）**：如果这是面向消费者的整机产品，你必须提供"安装并运行修改后版本"所需的信息（例如固件签名不锁死、允许侧载 bundle）。工控柜/工商业储能一般不属于"User Product"，风险较低；但如果你做的是户用一体机，这条要留意。
+**本仓库的选择**：非 KATEK 场景不分发它，义务直接归零。已执行（2026-12-07）：
 
-只有配 KATEK 的 BMS 才需要，其他场景直接不打包即可。
+| 步骤 | 动作 | 状态 |
+|-|-|-|
+| 1 | 从 `EdgeApp.bndrun` 的 `-runrequires` 摘掉 `io.openems.edge.katek.edcom` | ✅ |
+| 2 | 从 `-runbundles` 摘掉 `io.openems.edge.katek.edcom` | ✅ |
+| 3 | 同步摘掉 `io.openems.edge.kaco.blueplanet.hybrid10` 两处（唯一消费者，留着会让 resolve 因缺包失败） | ✅ |
+| 4 | **保留**两个 bundle 的源码目录（不 `git rm`），仅不装配、不进发行包 | ✅ |
+| 5 | 确认无其他 bundle 依赖 EDCOM；另两个 KACO bundle 走 Modbus，保留 | ✅ |
+
+**为什么保留源码目录**：LGPL 义务在**分发**时触发，不是在仓库里存在时触发。保留源码便于日后现场真出现 KACO 逆变器时快速恢复；删除目录则要从 git 历史取回，且与 eastron（无授权、必须彻底删除）的处理逻辑不同，不要混为一谈。
+
+**如何恢复**（若现场确定要接 KACO hybrid 10）：把上面 4 行按字母序加回 `EdgeApp.bndrun` 的 `-runrequires` / `-runbundles`，重跑 `resolve.EdgeApp`，并履行 LGPL 义务——随发行包附 LGPL-3.0 全文、保留 KATEK 版权声明、确保用户可替换该 bundle；户用产品再评估 §4 Installation Information。注意：这些改动属于修改上游装配文件，须计入 §7.2 的源码声明。
 
 ---
 
@@ -345,17 +353,17 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
   - `proprietary/`（你自研 bundle，闭源）
 - [ ] **禁止跨层复制**：CI 加一条检查，禁止 `proprietary/` 里出现 `io.openems` 包内的实现代码（只允许 import）
 - [x] ~~**剔除 eastron**~~ ✅ 2026-12-01 已移除（目录 + bndrun 两处，App 死链保留）
-- [ ] **非 KATEK 场景剔除 katek**
+- [x] ~~**非 KATEK 场景剔除 katek**~~ ✅ 2026-12-07 已排除装配（`EdgeApp.bndrun` 四处，连同唯一消费者 KACO hybrid10；源码目录保留）
 - [x] ~~**前端决策**：方案 A/B/C 三选一~~ ✅ 选定方案 C：`ui/` 已整体删除（2026-12-01，1644 个文件，含 `ui/AGENTS.md`），配套清理见 §3.4
 
 ### 7.2 交付侧（每个出货版本）
 
 - [ ] 发行包内附 `LICENSE-EPL-2.0` 全文
-- [ ] 附 `SOURCE-OFFER.txt`，内容至少包含：
+- [ ] 附 `SOURCE-OFFER.txt`：**从 [`SOURCE-OFFER.template.txt`](./SOURCE-OFFER.template.txt) 复制填写**，模板已含 8 节（产品信息 / 上游基线 / 获取方式 / 修改清单 / 独立模块 / 第三方组件 / 权利保留 / 出货勾选）。核心必填项：
   - 声明"本产品包含依 EPL-2.0 分发的 OpenEMS 代码，源码依该协议可得"
   - 获取地址（可长期访问的 URL 或书面索取方式）
-  - 你修改过的文件清单 / patch
-  - 上游基线 commit
+  - 你修改过的文件清单 / patch（当前基线：`EdgeApp.bndrun` 的 eastron 与 katek/kaco 两批移除）
+  - 上游基线 commit `3eb006a`
 - [ ] 设备 Web 界面或说明书里提供源码获取入口（AGPL 若走方案 B，此处须能直接下载前端源码）
 - [ ] 保留所有原始版权、专利、商标声明（EPL §3.3）
 
@@ -375,6 +383,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 | 被认定未履行 EPL 源码义务 | 改了 core 但没发布源码，且被上游/竞品/客户发现 | 停止分发、补开源、赔偿；商誉损失 | 用 patch 管理改动，出货即发布 |
 | 前端 AGPL 违规 | 从 git 历史恢复 `ui/` 并改品牌 | 同上，且 AGPL 惩罚性更强（覆盖整个前端） | ✅ 已整体删除；自研前端另仓 |
 | 用了 eastron 私有 bundle | 直接发默认发行包（或从 git 历史误恢复该目录） | 被 Microcare 主张侵权 | ✅ 已从本仓库移除；自建 bndrun 里不要再加回 |
+| 误把 katek 打进发行包 | 从上游 `EdgeApp.bndrun` 重新生成装配，或未履行 LGPL 义务 | 触发 LGPL 声明/替换义务，户用产品还有反 Tivoization 要求 | ✅ 已排除装配；若恢复须连同 KACO 驱动一起加回并履行 LGPL |
 | 把 EPL 代码抄进私有模块 | 图省事复制实现 | 私有模块被迫开源，商业价值丧失 | CI 检查 + 代码评审 |
 | 用了 2018 年前的版本 | 拿了老 tag | 实际是 AGPL 义务，全栈开源 | 只用 2018-05-13 之后的版本 |
 | 商标侵权 | 产品名叫 "OpenEMS xxx" | 被要求改名、下架 | 只做"基于…开发"的表述 |
