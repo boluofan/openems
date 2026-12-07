@@ -12,9 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # 合规检查需要对比基线 commit 3eb006a，浅克隆会导致上游改动检查失效
-          fetch-depth: 0
 
       - name: Setup Java 21
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -27,11 +24,6 @@ jobs:
 
       - name: Checkstyle
         run: ./gradlew checkstyleAll --console=colored --warn
-
-      - name: Compliance boundary check
-        # 禁止 proprietary/ 复制上游实现、改动上游文件、静态嵌入第三方库；
-        # 脚本在基线 tag 缺失时会自动从 origin 拉取。
-        run: python3 tools/check-compliance.py
 
       - name: Build all Java packages
         run: ./gradlew build --console=colored --warn

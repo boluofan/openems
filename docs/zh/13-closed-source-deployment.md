@@ -136,7 +136,7 @@ com.<厂>.edge.pcs.<vendor>/
 - ❌ 为接设备去改上游 core 加接口——那个文件要开源，且污染后续每次升级；
 - ❌ 厂商 SDK 若是 LGPL/GPL，静态链接会把义务带进你的 bundle——优先按公开协议文档自己实现；必须用时选动态加载或独立进程。
 
-**CI 拦截情况**：前两项已由 `tools/check-compliance.py` 强拦截（`./gradlew checkCompliance` 与 GitHub Actions 同时生效，能力边界见 [08 · §7.4](./08-license-and-commercial.md)）；第三项 CI 只能粗筛嵌入式二进制与已知依赖，**许可证结论必须人工确认并写入 `SOURCE-OFFER.txt`**。
+**CI 拦截情况**：前两项已由 `tools/check-compliance.py` 强拦截（独立 `compliance.yml` workflow，本地 `python3 tools/check-compliance.py`，能力边界见 [08 · §7.4](./08-license-and-commercial.md)）；第三项 CI 只能粗筛嵌入式二进制与已知依赖，**许可证结论必须人工确认并写入 `SOURCE-OFFER.txt`**。
 
 > 参考骨架：[`io.openems.edge.meter.chint`](../../io.openems.edge.meter.chint)（EPL，最精简的 Modbus 驱动）。**只参考结构，不复制实现代码**。
 

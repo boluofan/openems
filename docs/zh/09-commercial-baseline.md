@@ -252,7 +252,7 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2
 
 **架构**
 - [ ] 自建 `com.<厂>.ems.application` 模块 + 自己的 `.bndrun`，不改上游 `EdgeApp.bndrun`
-- [x] ~~私有 bundle 放 `proprietary/`，CI 禁止其出现 `io.openems` 包内实现代码~~ ✅ 2026-12-07 已接入 `tools/check-compliance.py`（`./gradlew checkCompliance` + GitHub Actions），拦截能力与边界见 [08 · §7.4](./08-license-and-commercial.md)
+- [x] ~~私有 bundle 放 `proprietary/`，CI 禁止其出现 `io.openems` 包内实现代码~~ ✅ 2026-12-07 已接入 `tools/check-compliance.py`（独立 `compliance.yml` workflow + 本地 `python3 tools/check-compliance.py`），均为新增文件不扩大上游 diff；拦截能力与边界见 [08 · §7.4](./08-license-and-commercial.md)
 - [ ] 自研前端从 `io.openems.common` 的 JSON-RPC DTO 生成 TS 类型，禁止复制 `ui/src`
 
 **交付**

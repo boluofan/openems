@@ -351,7 +351,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
   - `upstream/`（EPL 原样，禁止手改）
   - `upstream-patches/`（对 EPL 的改动，用 patch 形式管理 → 便于一键导出开源）
   - `proprietary/`（你自研 bundle，闭源）
-- [x] ~~**禁止跨层复制**~~ ✅ 2026-12-07 已接入 CI：脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py)，GitHub Actions 与 `./gradlew checkCompliance` 共用同一套规则，能力边界见 §7.4
+- [x] ~~**禁止跨层复制**~~ ✅ 2026-12-07 已接入 CI：脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py)，独立 workflow [`compliance.yml`](../../.github/workflows/compliance.yml) 调用；本地直接跑 `python3 tools/check-compliance.py`。脚本与 workflow 均为新增文件，不扩大上游 diff，能力边界见 §7.4
 - [x] ~~**剔除 eastron**~~ ✅ 2026-12-01 已移除（目录 + bndrun 两处，App 死链保留）
 - [x] ~~**非 KATEK 场景剔除 katek**~~ ✅ 2026-12-07 已排除装配（`EdgeApp.bndrun` 四处，连同唯一消费者 KACO hybrid10；源码目录保留）
 - [x] ~~**前端决策**：方案 A/B/C 三选一~~ ✅ 选定方案 C：`ui/` 已整体删除（2026-12-01，1644 个文件，含 `ui/AGENTS.md`），配套清理见 §3.4
@@ -376,7 +376,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 
 ### 7.4 CI 合规边界检查（`tools/check-compliance.py`）
 
-自研 bundle 一律放 `proprietary/`，只允许 `import` / `extends` / `implements` 上游类型。检查脚本已接入 `.github/workflows/build.yml`，本地可跑 `./gradlew checkCompliance`（或 `python3 tools/check-compliance.py`）。
+自研 bundle 一律放 `proprietary/`，只允许 `import` / `extends` / `implements` 上游类型。检查脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py) 由**独立**的 [`compliance.yml`](../../.github/workflows/compliance.yml) 调用；本地直接跑 `python3 tools/check-compliance.py`。脚本与 workflow 都是新增文件，未改动上游 `build.yml` 与 `build.gradle.kts`，因此不扩大 EPL 开源面。
 
 | 检查项 | 拦截内容 | 能力 |
 |-|-|-|

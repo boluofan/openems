@@ -1,0 +1,23 @@
+# 合规边界检查：拦截自研代码复制上游实现、改动上游文件、静态嵌入第三方库。
+# 独立于 build.yml，避免修改上游 CI 配置（修改上游文件会构成 EPL Modified Work）。
+name: Compliance Boundaries
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+      - develop
+      - base-pro
+
+jobs:
+  check-boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # upstream 检查需对比基线 commit 3eb006a，浅克隆拿不到基线会导致检查失效
+          fetch-depth: 0
+
+      - name: Compliance boundary check
+        run: python3 tools/check-compliance.py
