@@ -1,8 +1,8 @@
-# 12 · 三方系统初版对接契约（待审核）
+# 12 · 三方系统初版对接契约（v1.0 已确认）
 
-> **文档状态：草案 v0.2，待项目负责人审核。**（v0.2 按首次审核意见修正了认证接口与 token 机制，见 §3 修正说明）
+> **文档状态：v1.0，2026-12-07 项目负责人已确认全部待定点，契约冻结。**（v0.2 → v1.0 的 10 项决策见 §10）
 > 本文把三个独立系统之间的"接缝"逐字段写死，作为 [11 · 开发计划](./11-development-plan.md) 中 **S0 冻结契约**的产出物。
-> 审核通过后，本文即成为三方共同遵守的**基线契约**：任何一方要改字段，必须走文末 §9 的变更流程。
+> 本文即三方共同遵守的**基线契约**：任何一方要改字段，必须走文末 §9 的变更流程。
 >
 > 三方系统：
 > - **老平台**（充电运营平台）：`C:\dev\Projects\msxia-platfrom20`，用户与权限的唯一来源（SQLServer）
@@ -24,7 +24,7 @@
 7. [契约五：前端会话与调用链](#7-契约五前端会话与调用链)
 8. [契约六：部署、端口与网络边界](#8-契约六部署端口与网络边界)
 9. [契约变更规则](#9-契约变更规则)
-10. [待确认清单（请重点审核）](#10-待确认清单请重点审核)
+10. [已确认决策清单（2026-12-07 项目负责人拍板）](#10-已确认决策清单2026-12-07-项目负责人拍板)
 11. [附录：字段对照速查表](#11-附录字段对照速查表)
 
 ---
@@ -53,7 +53,7 @@ EMS 后端 (认证 bundle + Metadata)
 |-|-|-|-|
 | 契约一 | token 机制 + 认证接口（新增 `/ems/auth/verify`；登录复用现成 `/sys/login`） | 老平台 | 前端 + EMS 后端 |
 | 契约二 | 菜单免登 URL 与 token 注入 | 老平台 | 前端 |
-| 契约三 | `AuthUserPasswordAuthenticationService` 实现 | EMS 后端 | EMS 后端内部 + 前端 |
+| 契约三 | `AuthUserPasswordAuthenticationService` 实现（新 bundle `io.openems.backend.authentication.platform20`） | EMS 后端 | EMS 后端内部 + 前端 |
 | 契约四 | 用户 ID / 站点 ID 映射与权限过滤 | 老平台数据 + EMS Metadata | EMS 后端 |
 | 契约五 | 前端会话状态机与 JSON-RPC 调用 | 前端 | EMS 后端 |
 | 契约六 | 端口、反代路径、网络白名单 | 运维 | 全部 |
@@ -167,35 +167,40 @@ EMS 后端 (认证 bundle + Metadata)
 | 登录类接口鉴权 | `/sys/login`、`/sys/mLogin`、`/sys/randomImage/**` 均为 Shiro `anon`（免鉴权），见 `ShiroConfig.java:94-100` |
 | verify 接口鉴权 | **IP 白名单**（只允许 EMS 后端主机）+ 可选共享密钥（见 §10-Q7） |
 
-### 3.2 方式②登录接口：复用老平台现成的 `/sys/login`（无需新增）
+### 3.2 方式②登录接口：复用老平台现成的 `/sys/login`（✅ Q11 已定）
 
-**结论**：独立登录页由 **EMS 前端直接调老平台 `/sys/login`**，老平台后端**零改动**。
+**结论（Q11 确认）**：独立登录页由 **EMS 前端直接调老平台 `/sys/login`（带验证码）**，前端适配 **AES-GCM 加密 + X-Sign 签名**；`/sys/mLogin`（免验证码）**不采用**。老平台后端零改动。
+
+> 2026-12-07 核实源码，加密细节与文档初稿有出入，以本节为准：
+> - 实际算法是 **AES-128-GCM/NoPadding**（不是 CBC；"AES-GCM" 是 GCM 的中文音译误写）。前端 `aesUtil.js:105` 的 `encryptByGCM()` 用 `crypto.randomBytes(12)` 生成随机 IV，输出格式为 `base64(12字节IV ‖ 密文 ‖ 16字节tag)`；后端 `AESUtil.java:121` 以 `AES/GCM/NoPadding` + `GCMParameterSpec` 解密，前后端**天然一致**。
+> - key 是 **base64 字符串**（`login.js:8` 的 `CkpVHdQaHk4O1xYyvbwDJg==`，解码后 16 字节），iv 字段（`abcdef1234567890`）在 GCM 路径下**不参与加密**，仅 `findAesKeyAndIv()` 用来判断是否开启加密。
+> - `X-Sign` = `md5(升序排列的参数JSON + signatureSecret).toUpperCase()`，`signatureSecret` 见 `signMd5Utils.js:5`。
 
 **为什么可以直接复用**（回应审核意见 2）：审核意见完全正确——既然 token 来自账号密码，且这是"EMS 界面登录"，保留验证码天经地义，**不需要我初版设想的"免验证码服务端专用接口"**。前端照搬老平台登录逻辑即可，代价只在前端。
 
-**两个现成接口供选择**：
+**接口对照**：
 
-| 接口 | 验证码 | 加密/签名 | 适用场景 | 出处 |
-|-|-|-|-|-|
-| **`POST /sys/login`**（推荐） | 需要 | AES-GCM 加密 body + `X-Sign` + `X-TIMESTAMP` 头 | 独立登录页，与老平台登录体验一致，**保留验证码更安全** | `LoginController.java:86`；`login.js:22-38` |
-| `POST /sys/mLogin`（备选） | 不需要 | 直接 JSON（无 AES/X-Sign） | 若嫌前端适配加密太重，可用这个**免验证码**接口；安全级别低一档 | `LoginController.java:553`；`ShiroConfig.java:100` |
+| 接口 | 验证码 | 加密/签名 | 本契约 |
+|-|-|-|-|
+| **`POST /sys/login`** | 需要 | AES-128-GCM 加密 body + `X-Sign` + `X-TIMESTAMP` 头 | ✅ **采用**——独立登录页，与老平台登录体验一致 | 
+| `POST /sys/mLogin` | 不需要 | 直接 JSON（无 AES/X-Sign） | ❌ 不采用——安全级别低一档，仅作后端兜底备用（§5.2） |
 
-**`/sys/login` 调用契约（推荐路径）**：
+**`/sys/login` 调用契约**：
 
 1. **取验证码**：`GET /sys/randomImage/{checkKey}`，`checkKey` 是前端生成的时间戳字符串；返回 base64 图片；验证码存 Redis 60 秒（`LoginController.java:527-540`）；
-2. **提交登录**：`POST /sys/login`，body 是 AES-GCM 加密后的 JSON：
+2. **提交登录**：`POST /sys/login`，body 是 AES-128-GCM 加密后的 JSON：
 
    加密前明文：
    ```json
    { "username": "zhangsan", "password": "明文密码", "captcha": "ab3d", "checkKey": "1712..." }
    ```
-   - AES key/iv：`login.js:10-12` 的 `loginAes`（key `CkpVHdQaHk4O1xYyvbwDJg==`，iv `abcdef1234567890`）——**注意：这是源码里的默认值，生产应确认是否已改、必要时让老平台提供**；
-   - `X-Sign` = `md5(升序排列的参数JSON + signatureSecret).toUpperCase()`，`signatureSecret` 见 `signMd5Utils.js:6`（**同样需确认生产值**）；
+   - AES key：`login.js:8` 的 `loginAes.key`（生产值见 §10-Q12，**不写死在源码**）；
+   - `X-Sign` = `md5(升序排列的参数JSON + signatureSecret).toUpperCase()`，`signatureSecret` 见 `signMd5Utils.js:5`（生产值见 Q12）；
    - 头：`content-type: application/json`、`X-Sign`、`X-TIMESTAMP`；
-3. **响应**：`result.token`（JWT）、`result.userInfo`（含 `stationIds` 等），解密方式见 `request.js:212-229`；
+3. **响应**：`result.token`（JWT）、`result.userInfo`（含 `stationIds` 等），解密方式见 `request.js:212-229`（`decryptByGCM`）；
 4. **拿到 token 后**：交给 EMS 前端的 `session.loginWithToken(token)` → JSON-RPC `authenticateWithToken` → EMS 后端 verify（§3.3）。
 
-> ⚠️ **前端适配工作量**集中在这三点：图形验证码展示、AES-GCM 加解密、`X-Sign` 签名。这三项都是**照搬老平台前端的既有算法**（`aesUtil.js`、`signMd5Utils.js`），属于前端移植，不涉及老平台后端改动。若评估后认为过重，可直接改用 `/sys/mLogin`（明文 JSON、无验证码），代价是登录安全性降低——**这是待确认项 Q11**。
+> ⚠️ **前端适配工作量**集中在这三点：图形验证码展示、AES-128-GCM 加解密、`X-Sign` 签名。三项都是照搬老平台前端的既有算法（`aesUtil.js`、`signMd5Utils.js`）在 Vue3/TS 下自研实现，不涉及老平台后端改动。**生产环境的 key / signatureSecret 走配置项，不从源码默认值读取**（Q12）。
 
 ### 3.3 verify 接口：`POST /ems/auth/verify`（唯一需要新增的老平台接口）
 
@@ -245,8 +250,12 @@ Content-Type: application/json
 | `username` | String | 是 | `sys_user.username` |
 | `realname` | String | 否 | `sys_user.realname`，用于前端展示 |
 | `stationIds` | String[] | 是 | 从 `sys_user.stationIds` 逗号拆分。无关联返回 `[]`，**不返回 null** |
-| `edgeIds` | String[] | 是 | 映射后的 OpenEMS 站点 ID，规则见 §6.2（**待确认**） |
+| `edgeIds` | String[] | 是 | 映射后的 OpenEMS 站点 ID，规则见 §6.2（Q1 已定：方案 A，`edgeId == stationId`） |
 | `valid` | boolean | 是 | `true` 时才有 result；无效走 `success:false` |
+
+**`edgeIds` 为空数组时（Q3 已定）**：**拒绝登录并明确提示**，不返回空站点列表。EMS 后端 `authenticateWithToken` 收到 `edgeIds: []` 时按认证失败处理，前端展示"该账号未配置可访问的 EMS 站点，请联系管理员"。
+
+> 理由：阶段一 ALL ADMIN 模式下空列表意味着账号权限配置遗漏，静默进入空站点页会让用户困惑；显式报错便于运维定位。此行为需在 verify 实现与 bundle 认证逻辑两处一致。
 
 **实现要求（老平台侧，极小）**：
 - **直接调用现成的 `TokenUtils.verifyToken(request, sysBaseAPI, redisUtil)`**（`SysAnnouncementController.java:507` 有实际用例），它已完成 JWT 验签 + Redis 有效性判断；
@@ -325,17 +334,18 @@ Content-Type: application/json
 
 ## 5. 契约三：EMS 后端认证服务实现
 
-**定位**：新增一个 OSGi bundle `io.openems.backend.authentication.jeecg`（**新建文件，不改上游**），实现 `AuthUserPasswordAuthenticationService`。
+**定位**：新增一个 OSGi bundle `io.openems.backend.authentication.platform20`（**Q4 已定，新建文件，不改上游**），实现 `AuthUserPasswordAuthenticationService`。
 
 ### 5.1 新建 bundle 清单
 
 | 项 | 值 |
 |-|-|
-| Bundle 名 | `io.openems.backend.authentication.jeecg`（建议名，可改但需写进契约） |
+| Bundle 名 | **`io.openems.backend.authentication.platform20`**（Q4 确认，原名 `...jeecg` 作废） |
 | 参考模板 | `io.openems.backend.authentication.oauth2`（照其结构建，不复制其 Keycloak 逻辑） |
-| 协议归属 | EPL-2.0 可闭源（新建文件，不修改上游文件） |
+| 协议归属 | 自有协议可闭源（新建文件，不修改上游文件） |
 | 装配方式 | 通过自建 application 模块 + `cnf/<vendor>.bnd` 装配（沿用项目既有约定） |
-| 配置 PID | 建议 `Authentication.Jeecg`，含老平台 baseUrl、超时、共享密钥 |
+| 配置 PID | `Authentication.Platform20`，含老平台 baseUrl、超时、共享密钥 |
+| 配置项 | 老平台 Base URL + 端口（Q5：不写死）、verify 共享密钥（Q7：可选）、生产 AES key / signatureSecret（Q12：前端侧，不写死） |
 
 ### 5.2 三个方法的实现契约（已修正）
 
@@ -347,10 +357,10 @@ Content-Type: application/json
 | `authenticateWithToken(token)` | **主路径**：调老平台 `POST /ems/auth/verify` → 得 userId/edgeIds → `Metadata.getUserByExternalId(userId)` → `user.withToken(token)` | 同上 |
 | `logout(token)` | **no-op**（EMS 不是会话所有者，不主动让老平台 token 失效）；仅清 EMS 侧本地会话 | `CompletableFuture<Void>` |
 
-**关于 `authenticateWithPassword` 的取舍**（请审核确认）：
+**关于 `authenticateWithPassword` 的取舍（Q11 已定）**：
 
-- **方案①（推荐，前端主导）**：登录页前端直接调老平台 `/sys/login`（带验证码），拿到 token 后调 `authenticateWithToken`。后端 `authenticateWithPassword` 保持空实现/不启用。→ 老平台后端零改动。
-- **方案②（后端兜底）**：若前端适配加密/签名成本过高，EMS 后端 `authenticateWithPassword` 转发到老平台**现成的** `/sys/mLogin`（免验证码、明文 JSON，§3.2）。→ 依然**不需要新增**老平台接口，但登录无验证码。
+- ✅ **方案①（采用，前端主导）**：登录页前端直接调老平台 `/sys/login`（带验证码 + AES-GCM + X-Sign），拿到 token 后调 `authenticateWithToken`。后端 `authenticateWithPassword` 保持空实现/不启用。→ 老平台后端零改动。
+- ⏸ **方案②（不采用，仅兜底备用）**：若前端适配加密/签名在实际联调中遇到不可解障碍，EMS 后端 `authenticateWithPassword` 可转发到老平台**现成的** `/sys/mLogin`（免验证码、明文 JSON，§3.2）。→ 依然**不需要新增**老平台接口，但登录无验证码。**启用需走 §9 变更流程**。
 
 两种方案的 token 都来自老平台、都汇入 `authenticateWithToken` 同一条 verify 链路，**会话语义完全一致**。
 
@@ -382,20 +392,22 @@ Content-Type: application/json
 
 这比 [10 号文档](./10-custom-ui-and-auth.md) 和 [双登录分析](../../../sl-ems-frontend/docs/dual-login-modes.md) 里"建关联表"的设想更简单——那些文档写于发现该字段之前，本契约以此为准。
 
-### 6.2 待确认的核心问题：stationId → edgeId 映射
+### 6.2 stationId → edgeId 映射（✅ Q1 已定：方案 A）
 
-**问题**：老平台的 `stationId`（充电站雪花 ID，如 `STA001` / `1871...`）和 OpenEMS 的 `edgeId`（Edge 注册到 Backend 的标识）是**两套不同的 ID 体系**。用户 `stationIds` 里存的是前者，但 `getEdges` 返回的是后者。必须定义映射。
+**问题**：老平台的 `stationId`（充电站雪花 ID，如 `STA001` / `1871...`）和 OpenEMS 的 `edgeId`（Edge 注册到 Backend 的标识）是两套不同的 ID 体系。用户 `stationIds` 里存的是前者，`getEdges` 返回的是后者，必须定义映射。
 
-**两个候选方案（请审核选定）**：
+**决策（2026-12-07）**：**当前场站数量少，采用方案 A（约定相等）**：`edgeId == stationId`，即 Edge 部署时直接以老平台 `stationId` 作为 edgeId 注册。零映射表、零转换。
 
-| 方案 | 做法 | 优点 | 缺点 | 适用 |
-|-|-|-|-|-|
-| **A. 约定相等**（推荐起步） | 让 Edge 注册时用老平台 `stationId` 作为 edgeId，即 `edgeId == stationId` | 零映射表、零转换，最简单 | 要求 Edge 部署时能拿到并固定 stationId；edgeId 语义被绑定 | 一站一 Edge、站点数可控 |
-| **B. 映射表** | 老平台建 `sse_station.ems_edge_id` 字段或独立映射表，verify 接口查表返回 `edgeIds` | 灵活，支持一站多 Edge / 多站一 Edge | 要建表/加字段 + 维护 | 一站多 Edge 或 ID 无法统一 |
+| 方案 | 做法 | 本契约 |
+|-|-|-|
+| **A. 约定相等** | Edge 注册用 `stationId` 作为 edgeId，即 `edgeId == stationId` | ✅ **当前采用** |
+| **B. 映射表** | 老平台建 `sse_station.ems_edge_id` 字段或独立映射表，verify 查表返回 `edgeIds` | ⏸ **暂不采用**，场站数量上来或出现一站多 Edge / ID 无法统一时再切换 |
 
-**契约暂定**：`verify`/`login` 响应中的 `edgeIds` 字段**始终返回 OpenEMS edgeId**（无论内部怎么映射），前端和 EMS 后端只认 `edgeIds`，不关心 `stationIds` 的内部形态。`stationIds` 字段保留在响应中仅作审计/reference。
+**契约约定**：
 
-> 📌 **这是本次审核最需要你拍板的一项。** 选 A 还是 B，直接决定老平台接口实现和 Edge 部署方式。其余字段可以先按本契约冻结。
+- `verify` 响应中的 `edgeIds` 字段**始终返回 OpenEMS edgeId**（方案 A 下与 `stationIds` 数值相同）；前端和 EMS 后端只认 `edgeIds`，不关心内部形态。`stationIds` 保留在响应中仅作审计/reference；
+- Edge 部署 SOP：现场 Edge 的 `edgeId` 必须配置为老平台 `sse_station.stationId` 的原值（雪花 ID 字符串），**大小写与字符完全一致**，否则用户看不到自己的站点；
+- **切换到方案 B 的触发条件**（写进变更流程，避免临时拍脑袋）：场站数超过约 50、出现一站多 Edge / 多站一 Edge、或老平台 stationId 需要重编号时。届时老平台加 `ems_edge_id` 字段并改 verify 映射逻辑，EMS 后端与前端**无需改动**（仍只认 `edgeIds`）。
 
 ### 6.3 权限过滤落点（必须服务端执行）
 
@@ -411,8 +423,9 @@ getEdges JSON-RPC 响应      前端只看到授权站点
 
 **硬要求**：
 - 过滤**必须在 EMS 后端做**（`Metadata`/`getEdges` 层），**不能只靠前端隐藏**——前端过滤可被绕过；
-- 阶段一（快速联调）：`Metadata.Dummy` 返回全部站点，ALL ADMIN，不过滤；
-- 阶段二（生产）：自研 SQLServer Metadata 按 `edgeIds` 过滤。
+- 阶段一（快速联调）：✅ **Q10 已定允许**——`Metadata.Dummy` 返回全部站点，ALL ADMIN，不过滤；
+- 阶段二（生产）：自研 SQLServer Metadata 按 `edgeIds` 过滤；
+- 注意：阶段一的 ALL ADMIN 与 Q3 的"空 `edgeIds` 拒绝登录"不冲突——前者是 Metadata 层的临时放行，后者是认证层的显式校验，两者都要保留，`edgeIds: []` 时即使 Dummy 也拒绝。
 
 ### 6.4 "已配置关联"的双层含义
 
@@ -456,9 +469,9 @@ getEdges JSON-RPC 响应      前端只看到授权站点
 | 文件 | 改动 | 依赖 |
 |-|-|-|
 | `apps/cloud-console/src/views/LoginView.vue` | 增加 URL `token` 读取 + `replaceState` 清除；有 token 时直达总览 | 无，可先用 mock 验证 |
-| **`apps/cloud-console/src/api/login.ts`（新增）** | 照搬老平台 `login.js` / `aesUtil.js` / `signMd5Utils.js` 的**算法自研实现**（AES-GCM 加密、X-Sign 签名、验证码获取）。注意合规：老平台前端是 **MIT**，可参考算法；**严禁**抄 `openems/ui/`（AGPL） | 确认生产 AES key/iv 与 signatureSecret（§10-Q12） |
+| **`apps/cloud-console/src/api/login.ts`（新增）** | 照老平台 `login.js` / `aesUtil.js` / `signMd5Utils.js` 的**算法自研实现**（AES-128-GCM 加密、X-Sign 签名、验证码获取）。注意合规：老平台前端是 **MIT**，可参考算法；**严禁**抄 `openems/ui/`（AGPL） | 从环境变量读 key/signatureSecret（Q12） |
 | `apps/cloud-console/src/stores/session.ts` | `login(u,p)` 改为"先调 loginApi 拿 token，再 loginWithToken"；保留 `loginWithToken` 供免登用 | 上面的 login.ts |
-| 环境变量 `.env.local` | 生产去掉 `VITE_USE_MOCK`，配 `VITE_WS_ENDPOINT`（同站点时留空走同源反代）；新增老平台 Base URL（调 `/sys/login`） | 后端就绪、网络通 |
+| 环境变量 `.env.local` | 生产去掉 `VITE_USE_MOCK`，配 `VITE_WS_ENDPOINT`（同源时留空走反代）；新增老平台 Base URL（Q5）、**AES key / signatureSecret（Q12，不写死源码，生产发布替换）** | 后端就绪、网络通 |
 
 > 除上述外，页面视图组件（OverviewView / SiteView 等）**零改动**。
 
@@ -472,14 +485,14 @@ getEdges JSON-RPC 响应      前端只看到授权站点
 
 | 服务 | 端口 | 路径 | 谁连 | 备注 |
 |-|-|-|-|-|
-| 老平台 Web | 现有（待确认，§10-Q8） | `/` | 用户浏览器 | 用户从这里点菜单 |
+| 老平台 Web | 现有（Q8 已定：**同源**，运维配置具体端口） | `/` | 用户浏览器 | 用户从这里点菜单 |
 | **cloud-console 静态页** | 80/443 | **`/ems/`** | 用户浏览器（iframe） | 与老平台同源最简 |
 | EMS 后端 WebSocket | **8082** | `/ems/ws`（反代后） | cloud-console | `Ui.Websocket` |
 | EMS 后端 REST | 8084 / b2brest 8075 | — | 备用 | 非前端主链路 |
 | EMS 后端 Webconsole | 8079 | `/system/console` | 运维 | 默认 admin/admin，勿暴露公网 |
 | Edge WebSocket | 8085 | `/websocket` | edge-console | 读操作无鉴权，勿暴露公网 |
 
-**同源反代约定（推荐）**：nginx 把 `/ems/` 反代到 cloud-console 静态目录，`/ems/ws` 反代到 `127.0.0.1:8082`。这样 iframe 内 WebSocket 走相对路径，无跨域问题。
+**同源反代约定（Q8 已定）**：**同源部署，具体端口与 `/ems/` 反代由运维配置**。nginx 把 `/ems/` 反代到 cloud-console 静态目录，`/ems/ws` 反代到 `127.0.0.1:8082`。这样 iframe 内 WebSocket 走相对路径，无跨域问题，前端调 `/sys/login` 也无需 CORS。
 
 ### 8.2 8082 启动前置条件（联调必读）
 
@@ -509,10 +522,10 @@ DMZ / 应用区
       老平台 SQLServer(sys_user/sse_station) + Redis(token)
 ```
 
-- 老平台 `/sys/login`（前端调）与 `/ems/auth/verify`（后端调）均**建议走内网/HTTPS**；verify 额外加 EMS 后端 IP 白名单
+- 老平台 `/sys/login`（前端调）与 `/ems/auth/verify`（后端调）均走**内网/HTTPS**（Q8 已定同源）；verify 额外加 **EMS 后端 IP 白名单 + 可选共享密钥**（Q7 已定，服务器为同一内网 IP，不上 HMAC 签名）
 - 8082/8085 不直接暴露公网，必须经 nginx
 - 登录接口 `/sys/login` 承载明文密码（AES-GCM 加密前），**生产必须 HTTPS**，禁止公网明文
-- 前端在 iframe 内跨域调 `/sys/login` 需老平台放行 CORS（见 Q8）
+- 同源部署下前端调 `/sys/login` 无跨域问题，**不需要 CORS 配置**
 
 ---
 
@@ -535,33 +548,42 @@ DMZ / 应用区
 | 版本 | 日期 | 变更 | 状态 |
 |-|-|-|-|
 | v0.1 | 2026-12-04 | 初版，基于三方源码核实 | 已被 v0.2 取代 |
-| v0.2 | 2026-12-04 | 按首次审核意见修正：① token 机制专题说明（非随机串/无永久配置/不需配置）；② 废弃新增 `/ems/auth/login`，改为复用现成 `/sys/login`（带验证码）或 `/sys/mLogin`；老平台新增接口从 2 个减为 1 个 | **待审核** |
+| v0.2 | 2026-12-04 | 按首次审核意见修正：① token 机制专题说明（非随机串/无永久配置/不需配置）；② 废弃新增 `/ems/auth/login`，改为复用现成 `/sys/login`（带验证码）或 `/sys/mLogin`；老平台新增接口从 2 个减为 1 个 | 已被 v1.0 取代 |
+| **v1.0** | **2026-12-07** | **项目负责人确认全部 10 项待定点**：Q1 方案 A（相等）/ Q2 `sys_user.id` / Q3 空 edgeIds 拒绝登录 / Q4 bundle 名 `platform20` / Q5 Base URL 配置项 / Q7 IP 白名单+可选共享密钥 / Q8 同源 / Q10 ALL ADMIN / Q11 `/sys/login`（AES-GCM+X-Sign）/ Q12 密钥走配置项；并核实 AES 实为 AES-128-GCM（非 CBC） | ✅ **已冻结** |
 
 ---
 
-## 10. 待确认清单（请重点审核）
+## 10. 已确认决策清单（2026-12-07 项目负责人拍板）
 
-> 以下是契约里**必须由你拍板**的点。标 ⭐ 的是阻塞项——不定就无法开工。
+> 以下 10 项已全部确认，契约据此冻结。标 ⭐ 的原为阻塞项，现已解除。
+> 后续要改任何一项，走 §9 变更流程（版本号 +0.1、三方确认）。
 
-| 编号 | 待确认项 | 契约暂定值 | 备选 / 影响 | 优先级 |
-|-|-|-|-|-|
-| **Q1** ⭐ | `stationId → edgeId` 映射方案（§6.2） | 暂未定，推荐方案 A（相等） | 选 A：Edge 部署固定 stationId；选 B：建映射表改 verify | **阻塞** |
-| **Q2** ⭐ | `userId` 映射键用 `sys_user.id` 还是 `username` | 契约用 `id`（String 雪花 ID） | 用 username 则改 verify 返回 + Metadata 键；建议 id 更稳定 | **阻塞** |
-| **Q11** ⭐ | **方式②登录接口选型**（§3.2） | 推荐 `/sys/login`（带验证码，前端适配 AES-GCM + X-Sign） | 嫌适配重则用 `/sys/mLogin`（免验证码明文）；两者都**无需老平台新增** | **阻塞** |
-| Q3 | `edgeIds` 为空数组时的行为 | 返回空站点列表，不报错 | 也可拒绝登录；需产品定义 | 高 |
-| Q4 | 新 bundle 名称 | `io.openems.backend.authentication.jeecg` | 可改，但需写进装配清单 | 中 |
-| Q5 | 老平台 Base URL 与端口 | 配置项，不写死 | 需运维给老平台内网地址（前端调 `/sys/login`、后端调 verify） | 高 |
-| ~~Q6~~ | ~~独立登录页是否保留验证码~~ | **已定：保留**（审核意见确认），复用 `/sys/login` | 原"去掉验证码新增接口"方案已废弃 | 已解决 |
-| Q7 | verify 接口额外鉴权 | IP 白名单 + 可选共享密钥 | 是否上 HMAC 签名待定 | 中 |
-| Q8 | 老平台 Web 端口 & `/ems/` 反代是否同源 | 待运维确认 | 跨域则前端调 `/sys/login` 需 CORS、WebSocket 需反代 | 高 |
-| Q9 | EMS 会话过期策略 | EMS 会话到期 → 跳 EMS 登录页重登 | 老平台 token 过期不影响 EMS 已登录会话（§3.0） | 中 |
-| Q10 | 阶段一是否允许 ALL ADMIN 看全部站点 | 允许（Dummy Metadata） | 若上线前必须隔离，则 S4 提前 | 高 |
-| Q12 | 生产 AES key/iv 与 signatureSecret | 需向老平台确认实际值 | 源码里是默认值（`login.js:10-12`、`signMd5Utils.js:6`），生产可能已改；前端必须与之一致才能登录 | 高 |
+| 编号 | 决策项 | ✅ 最终结论 | 落地位置 |
+|-|-|-|-|
+| **Q1** ⭐ | `stationId → edgeId` 映射 | **方案 A：约定相等**（`edgeId == stationId`）。当前场站少，零映射表；场站多了或出现一站多 Edge 再切方案 B（映射表） | §6.2 |
+| **Q2** ⭐ | `userId` 映射键 | **`sys_user.id`**（String 雪花 ID），不用 `username` | §3.3、§5.2、§11.1 |
+| **Q11** ⭐ | 方式②登录接口 | **`/sys/login`**（带验证码），前端适配 **AES-128-GCM + X-Sign**；`/sys/mLogin` 不采用，仅兜底备用 | §3.2、§5.2、§7.2 |
+| Q3 | `edgeIds` 为空数组 | **拒绝登录并提示**"该账号未配置可访问的 EMS 站点，请联系管理员"，不返回空站点列表 | §3.3、§6.3 |
+| Q4 | 新 bundle 名称 | **`io.openems.backend.authentication.platform20`** | §5.1 |
+| Q5 | 老平台 Base URL 与端口 | **配置项，不写死**（前端调 `/sys/login`、后端调 verify 都从配置读） | §3.1、§5.1 |
+| ~~Q6~~ | ~~独立登录页是否保留验证码~~ | 已定：**保留**，复用 `/sys/login`；原"去掉验证码新增接口"方案废弃 | §3.2 |
+| Q7 | verify 接口额外鉴权 | **IP 白名单 + 可选共享密钥**（服务器为同一内网 IP，不上 HMAC 签名） | §3.1、§8.3 |
+| Q8 | 老平台 Web 端口 & `/ems/` 反代 | **同源，运维配置**具体端口；无跨域，不需 CORS | §8.1、§8.3 |
+| Q9 | EMS 会话过期策略 | EMS 会话到期 → 跳 EMS 登录页重登；老平台 token 过期不影响已登录会话 | §3.0、§4.3 |
+| Q10 | 阶段一 ALL ADMIN | **允许**（Dummy Metadata 返回全部站点），与 Q3 空列表拒绝并存 | §6.3 |
+| Q12 | 生产 AES key / signatureSecret | **配置项，不写死**，生产发布时替换；源码里的默认值不得用于生产 | §3.2、§7.3 |
 
-> **本次修正的重点变化**（对照你的两点审核意见）：
-> - Q6 从"去掉验证码"翻转为"保留验证码、复用 `/sys/login`" → 对应你的意见 2；
-> - 新增 Q11 让你在带验证码 `/sys/login` 与免验证码 `/sys/mLogin` 之间拍板；
-> - token 过期/永久问题在 §3.0 已论证清楚：**不需要永久 token**，对应你的意见 1。
+> **源码核实补充**（2026-12-07）：后端 `AESUtil.java:121` 为 `AES/GCM/NoPadding`，前端 `login.js:30` 调 `encryptByGCM()`。文档初稿的 "AES-GCM" 是 GCM 的中文音译误写，v1.0 统一为 **AES-128-GCM**。
+
+### 10.1 决策后的待办（不属于契约变更，属于实施任务）
+
+| 项 | 责任方 | 说明 |
+|-|-|-|
+| Edge 部署 SOP 固定 `edgeId = stationId` | EMS 后端 + 现场 | Q1 落地，写进部署手册 |
+| 运维给老平台内网地址与端口 | 运维 | Q5/Q8，填进前后端配置 |
+| 生产 AES key / signatureSecret 注入方式 | 老平台 + 前端 | Q12，环境变量或配置中心，**不进代码仓** |
+| verify 接口 IP 白名单与可选共享密钥 | 老平台 | Q7，同一内网 IP 场景先白名单 |
+| S0 阶段标记完成 | EMS 后端 | 同步 [11 · 开发计划](./11-development-plan.md) |
 
 ---
 
@@ -599,4 +621,4 @@ DMZ / 应用区
 
 ---
 
-> **审核完成后**：把文首状态改为"已冻结 v1.0 + 冻结日期"，并同步更新 [11 · 开发计划](./11-development-plan.md) 的 S0 阶段为"已完成"。
+> **状态**：v1.0 已于 2026-12-07 冻结（10 项待定点全部确认，见 §10）。后续修改走 §9 变更流程。

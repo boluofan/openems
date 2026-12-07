@@ -12,7 +12,7 @@
 四句话概括，后面所有阶段都服从这四条：
 
 1. **认证先行**：整个系统的钥匙是"老平台用户 → EMS 会话"这条链路，它不通，后面所有页面都是空壳。所以先打通认证内核，再谈业务页面。
-2. **接口契约先冻结**：老平台 `/ems/auth/verify`、`/ems/auth/login` 的入参出参一旦定稿写进文档，三条线即可并行，谁也不用等谁。
+2. **接口契约先冻结**：老平台仅需新增 `/ems/auth/verify`（账号密码换 token 复用现成 `/sys/login`），其入参出参已定稿在 [12 · 契约 v1.0](./12-integration-contract.md)，三条线可并行。
 3. **共享层优先**：前端 `packages/shared` 的协议层与主题 token 是两端共用地基，任何新页面先复用再自造。
 4. **mock 兜底、增量交付**：后端没就绪时用 mock 模式推进 UI；每阶段都能独立演示、独立验收，不搞"憋大招式"一次性上线。
 
@@ -21,7 +21,7 @@
 | 阶段 | 名称 | 主要产出 | 前置 | 对应第 10 篇 |
 |---|---|---|---|---|
 | S0 | 准备与契约冻结 | 分支规范、接口契约文档、环境清单 | — | — |
-| S1 | 认证内核打通 | 老平台 2 个接口 + `authentication.jeecg` bundle + 8082 可用 | S0 | P1 后端部分 |
+| S1 | 认证内核打通 | 老平台 2 个接口 + `authentication.platform20` bundle + 8082 可用 | S0 | P1 后端部分 |
 | S2 | 前端接入真实认证 | 菜单免登 + 独立登录页，前端脱离 mock | S1（可并行开发） | P1 前端部分 |
 | S3 | 实时数据联调 | 真实站点列表/能量流/历史曲线跑通 | S1 + S2 | P3 数据部分 |
 | S4 | 权限隔离 | 关联表 + SQLServer Metadata，用户只看自己的站 | S3 | P2 |
@@ -38,19 +38,19 @@
 graph LR
     subgraph A["A 线 · 老平台（jeecg）"]
         A1["A1 新增 /ems/auth/verify"]
-        A2["A2 新增 /ems/auth/login"]
+        A2["A2 复用现成 /sys/login（零改动）"]
         A3["A3 菜单配 /ems/?token=${token}"]
-        A4["A4 关联表 ems_user_edge"]
+        A4["A4 用现成 sys_user.stationIds"]
     end
     subgraph B["B 线 · OpenEMS 后端"]
-        B1["B1 新建 authentication.jeecg bundle"]
+        B1["B1 新建 authentication.platform20 bundle"]
         B2["B2 自建 application + bnd 装配"]
         B3["B3 8082 依赖组件配齐"]
         B4["B4 SQLServer Metadata + edgeIds 过滤"]
     end
     subgraph C["C 线 · 前端 sl-ems-frontend"]
         C1["C1 URL token 免登"]
-        C2["C2 登录页走 /ems/auth/login"]
+        C2["C2 登录页直调 /sys/login（AES-GCM+X-Sign）"]
         C3["C3 同源部署 + ws 反代"]
         C4["C4 功能补齐 / 现场端完善"]
     end
@@ -144,7 +144,7 @@ flowchart TD
 |---|---|---|
 | S0-1 | 建立三方分支规范：老平台 `feature/ems-auth`、OpenEMS `base-pro`（保持）、前端独立仓库 `main` | 三个仓库 |
 | S0-2 | 冻结 `/ems/auth/verify` 契约：`X-Access-Token` 入参，返回 `{userId, username, edgeIds, valid}` | [双登录方式文档](../../../sl-ems-frontend/docs/dual-login-modes.md) |
-| S0-3 | 冻结 `/ems/auth/login` 契约：`{username, password}` 入参，返回 `{token, userId, edgeIds}` | 同上 |
+| S0-3 | ✅ 冻结完成：契约 v1.0（2026-12-07）覆盖 `/ems/auth/verify` 与现成 `/sys/login` 的对接字段 | 同上 |
 | S0-4 | 确定 userId 的稳定映射键（用 `sys_user.id` 还是 `username`），写入关联表设计 | 老平台 |
 | S0-5 | 列出本机联调环境清单：SQLServer、Redis、老平台后端、JDK 21、Node 22 + pnpm 11 | 环境 |
 | S0-6 | 确认内网 IP 白名单策略与 HTTPS 证书（生产预置，本地可 HTTP） | 运维 |
@@ -171,8 +171,8 @@ flowchart TD
 |---|---|---|
 | S1-A1 | 新增 `EmsAuthController.java` | 放在 `jeecg-boot-module-system` 的 `org.jeecg.modules.ems.controller` 包下 |
 | S1-A2 | 实现 `POST /ems/auth/verify` | 读 `X-Access-Token` 头 → 复用 `ShiroRealm.checkUserTokenIsEffect()` 的查库 + Redis 逻辑 → 返回 userId/username/edgeIds |
-| S1-A3 | 实现 `POST /ems/auth/login` | 内部复用现有 `PasswordUtil.encrypt` 校验 + `JwtUtil.sign` 签 JWT；**屏蔽 AES-GCM + X-Sign 细节**，直接收明文密码（内网 + HTTPS + 限流） |
-| S1-A4 | 加防暴力破解 | 同 IP 失败次数限流（复用 jeecg 现有 Redis 计数或 Spring 限流），验证码按安全要求选配 |
+| ~~S1-A3~~ | ~~实现 `POST /ems/auth/login`~~ | **已取消**（v1.0 契约 Q11）：账号密码换 token 由前端直接调老平台现成的 `/sys/login`（带验证码 + AES-128-GCM + X-Sign），老平台零改动 |
+| S1-A4 | verify 接口加防护 | IP 白名单 + 可选共享密钥（Q7，同一内网 IP）；防暴力限流复用 jeecg 现有 Redis 计数；`/sys/login` 自带验证码，无需额外加 |
 | S1-A5 | 接口加内网访问限制 | 仅允许 EMS 后端 IP，不暴露公网 |
 
 > 参考现成模式：`CasClientController.java:78-81` 的"外部身份 → 签发 JWT → 写 Redis"，`JwtUtil.sign` + `PREFIX_USER_TOKEN` 可直接复用。
@@ -181,8 +181,8 @@ flowchart TD
 
 | 编号 | 任务 | 说明 |
 |---|---|---|
-| S1-B1 | 新建 bundle `io.openems.backend.authentication.jeecg` | 目录/`.classpath`/`bnd.bnd`/`readme.adoc`，结构照 `io.openems.backend.authentication.oauth2` |
-| S1-B2 | 实现 `AuthUserPasswordAuthenticationService` | 三方法：`authenticateWithToken` 调 `/ems/auth/verify`；`authenticateWithPassword` 调 `/ems/auth/login` 后转 verify；`logout` 建议 no-op（EMS 不是会话所有者） |
+| S1-B1 | 新建 bundle `io.openems.backend.authentication.platform20` | 目录/`.classpath`/`bnd.bnd`/`readme.adoc`，结构照 `io.openems.backend.authentication.oauth2` |
+| S1-B2 | 实现 `AuthUserPasswordAuthenticationService` | 三方法：`authenticateWithToken` 调 `/ems/auth/verify`（主路径）；`authenticateWithPassword` 空实现/不启用（前端直调 `/sys/login`，Q11）；`logout` no-op（EMS 不是会话所有者） |
 | S1-B3 | 返回 `PasswordAuthenticationResult` | `new PasswordAuthenticationResult(userId, login, token)`，`userId` 用 S0-4 冻结的映射键 |
 | S1-B4 | 写 `Config.java` | 配置老平台 base URL、接口超时、可选固定 token；`ConfigurationPolicy.REQUIRE` |
 | S1-B5 | 自建 application 模块 + `cnf/<vendor>.bnd` | **不改** `BackendApp.bndrun`；新 bndrun 里纳入新 bundle，排除上游 `authentication.oauth2` 避免两个实现竞争 |
@@ -282,7 +282,7 @@ flowchart TD
 | 编号 | 任务 | 涉及位置 |
 |---|---|---|
 | S4-1 | 老平台建关联表 `ems_user_edge`（user_id、edge_id、授权时间、状态），配管理界面 | 老平台 SQLServer |
-| S4-2 | 认证接口 `/ems/auth/verify` 与 `/ems/auth/login` 返回该用户的 `edgeIds` 数组 | 老平台 |
+| S4-2 | `/ems/auth/verify` 返回该用户的 `edgeIds` 数组（方案 A：`edgeId == stationId`，Q1） | 老平台 |
 | S4-3 | 新建 SQLServer Metadata bundle：实现 `getUserByExternalId`，按 userId 映射用户并带上 edgeIds | `io.openems.backend.metadata.sqlserver`（新建） |
 | S4-4 | 前端 `getEdges()` 按 edgeIds 过滤；后端 `getEdges` 也做一次服务端过滤（不能只靠前端） | Metadata + `OverviewView.vue` |
 | S4-5 | 越权测试：A 用户 token 手动请求 B 用户的 edgeId，必须被拒 | 测试 |
@@ -335,7 +335,7 @@ flowchart TD
 
 | 编号 | 任务 | 说明 |
 |---|---|---|
-| S6-1 | `/ems/auth/login` 全链路 HTTPS；密码不明文日志、不明文落库 | 安全 |
+| S6-1 | `/sys/login` 全链路 HTTPS；密码不明文日志、不明文落库；AES key / signatureSecret 走配置项（Q12） | 安全 |
 | S6-2 | 限流与失败锁定：登录接口、verify 接口均加频率限制 | 老平台 |
 | S6-3 | 安全审计：token 不落 localStorage（内存或 httpOnly cookie）、URL token 即时清理、iframe 同源 | 前端 |
 | S6-4 | 合规扫描：`pnpm licenses` 确认无 AGPL 传递依赖；`git diff` 确认未改上游文件 | 前端 + OpenEMS |
@@ -376,7 +376,7 @@ flowchart TD
 |---|---|
 | [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md) | **做什么**：双前端架构、两种登录、权限模型、部署边界（已定稿） |
 | [本篇 · 项目开发计划](./11-development-plan.md) | **怎么做**：阶段拆分、任务清单、验收标准、依赖与风险 |
-| [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（待审核，含待确认清单） |
+| [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（✅ v1.0 已冻结，10 项待定点全部确认） |
 | [前端协议对接说明](../../../sl-ems-frontend/docs/protocol.md) | 协议字段逐条实证与踩坑记录 |
 | [双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md) | 方式①/②的接口契约与时序图细节 |
 | [演示模式说明](../../../sl-ems-frontend/docs/mock-mode.md) | 无后端时的 UI 验证手段 |
@@ -393,7 +393,7 @@ flowchart TD
 按依赖顺序，**现在就可以启动**的是三件互不阻塞的事：
 
 1. **S0-2/S0-3**：冻结两个接口的契约文档（只需确认字段，不需写代码）；
-2. **S1-A1~A5**：老平台实现 `/ems/auth/verify`、`/ems/auth/login`；
+2. **S1-A1~A5**：老平台仅新增 `/ems/auth/verify`，`/sys/login` 现成复用；
 3. **S2-1~S2-4**：前端在 mock 下先完成免登与登录页改造（关闭 mock 即可切真实）。
 
 B 线的 bundle 骨架（S1-B1~B4）也可同步开工，等 A 线接口就绪再联调。

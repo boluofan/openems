@@ -3,6 +3,8 @@
 > 本篇是**本项目自己的落地方案**，与 06 篇（上游 UI 行为契约）、08/09 篇（协议合规）配套阅读。
 >
 > 上游 `ui/` 已删除（2026-12-01）。前端一律自研，代码在**独立仓库** `C:\dev\Projects\sl-ems-frontend`，不进本仓库的 Gradle/bnd 构建链。本篇说明"做成什么样、怎么登录、怎么部署、边界在哪"，协议行为细节见 [06](./06-ui-and-scenarios.md)，法律依据见 [08](./08-license-and-commercial.md) 与 [09](./09-commercial-baseline.md)。
+>
+> ⚠️ **认证方案以 [12 · 三方对接契约 v1.0](./12-integration-contract.md) 为准**。本篇 §3.3/§3.4 写于调研初期，"新增 `/ems/auth/login`"的设想已废弃（现复用老平台现成的 `/sys/login`，老平台仅新增 1 个 verify 接口）；加密算法实为 **AES-128-GCM**（非 "AES-GCM"）；bundle 名为 `io.openems.backend.authentication.platform20`。
 > **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[双前端](./00-技术名词说明.md#双前端) · [edge-console](./00-技术名词说明.md#edge-console) · [cloud-console](./00-技术名词说明.md#cloud-console) · [EmsApi](./00-技术名词说明.md#EmsApi) · [RpcClient](./00-技术名词说明.md#RpcClient) · [DTO](./00-技术名词说明.md#DTO) · [edgeRpc](./00-技术名词说明.md#edgeRpc) · [菜单免登](./00-技术名词说明.md#菜单免登) · [独立登录页](./00-技术名词说明.md#独立登录页) · [IdP](./00-技术名词说明.md#IdP) · [认证](./00-技术名词说明.md#认证) · [授权](./00-技术名词说明.md#授权) · [站点权限](./00-技术名词说明.md#站点权限) · [JWT](./00-技术名词说明.md#JWT) · [mock 模式](./00-技术名词说明.md#mock 模式)
 
 ## 0. 先给结论
@@ -198,7 +200,7 @@ sequenceDiagram
 
 ### 3.5 Bundle 实现要点
 
-新增 `io.openems.backend.authentication.jeecg`，实现 `AuthUserPasswordAuthenticationService` 三方法，装配进自定义 application 模块 + `cnf/<vendor>.bnd`（**不改** `BackendApp.bndrun`）：
+新增 `io.openems.backend.authentication.platform20`，实现 `AuthUserPasswordAuthenticationService` 三方法，装配进自定义 application 模块 + `cnf/<vendor>.bnd`（**不改** `BackendApp.bndrun`）：
 
 | 方法 | 方式① | 方式② | 实现 |
 |---|---|---|---|
