@@ -4,7 +4,7 @@
 >
 > 上游 `ui/` 已删除（2026-12-01）。前端一律自研，代码在**独立仓库** `C:\dev\Projects\sl-ems-frontend`，不进本仓库的 Gradle/bnd 构建链。本篇说明"做成什么样、怎么登录、怎么部署、边界在哪"，协议行为细节见 [06](./06-ui-and-scenarios.md)，法律依据见 [08](./08-license-and-commercial.md) 与 [09](./09-commercial-baseline.md)。
 >
-> ⚠️ **认证方案以 [12 · 三方对接契约 v1.0](./12-integration-contract.md) 为准**。本篇 §3.3/§3.4 写于调研初期，"新增 `/ems/auth/login`"的设想已废弃（现复用老平台现成的 `/sys/login`，老平台仅新增 1 个 verify 接口）；加密算法实为 **AES-128-GCM**（非 "AES-GCM"）；bundle 名为 `io.openems.backend.authentication.platform20`。
+> ⚠️ **认证方案以 [12 · 三方对接契约 v1.0](./12-integration-contract.md) 为准**。本篇认证章节已按 v1.0 重写：账号密码换 token 由**前端直调老平台现成的 `/sys/login`**（验证码 + AES-128-GCM + X-Sign），老平台**仅新增 1 个** `/ems/auth/verify`；原"新增 `/ems/auth/login`、后端转发账号密码"的设想已整体删除，不再作为兜底方案保留。bundle 名为 `io.openems.backend.authentication.platform20`。
 > **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[双前端](./00-技术名词说明.md#双前端) · [edge-console](./00-技术名词说明.md#edge-console) · [cloud-console](./00-技术名词说明.md#cloud-console) · [EmsApi](./00-技术名词说明.md#EmsApi) · [RpcClient](./00-技术名词说明.md#RpcClient) · [DTO](./00-技术名词说明.md#DTO) · [edgeRpc](./00-技术名词说明.md#edgeRpc) · [菜单免登](./00-技术名词说明.md#菜单免登) · [独立登录页](./00-技术名词说明.md#独立登录页) · [IdP](./00-技术名词说明.md#IdP) · [认证](./00-技术名词说明.md#认证) · [授权](./00-技术名词说明.md#授权) · [站点权限](./00-技术名词说明.md#站点权限) · [JWT](./00-技术名词说明.md#JWT) · [mock 模式](./00-技术名词说明.md#mock 模式)
 
 ## 0. 先给结论
@@ -16,7 +16,7 @@
 | 合规吗？ | **合规**：只参考上游 UI 的功能清单，不复制任何源码/组件/样式；DTO 从 EPL 侧 `io.openems.common` 生成 |
 | 用户从哪来？ | **不建自己的用户库**，账号唯一来源是老平台（充电运营平台）的 SQLServer `sys_user` |
 | 怎么登录？ | **两种方式并存**：老平台菜单免登（主）+ EMS 独立登录页（备），都汇入同一后端认证内核 |
-| 要引入 Keycloak 吗？ | **不要**。上游默认走 Keycloak，但本项目换成"转发给老平台校验"的实现 |
+| 要引入 Keycloak 吗？ | **不要**。上游默认走 Keycloak，本项目认证全部对接老平台：token 走 `/ems/auth/verify`，密码走 `/sys/login`（前端直调） |
 
 ---
 
@@ -120,7 +120,7 @@ flowchart TD
     B -->|方式① 菜单免登| C["菜单 URL: /ems/?token=${token}<br/>IframePageView 自动替换 token"]
     B -->|方式② 独立登录页| D["访问 /ems/login<br/>输入老平台账号密码"]
     C --> E["EMS 前端拿到 token"]
-    D --> F["后端 authenticateWithPassword<br/>→ 老平台 /ems/auth/login → token"]
+    D --> F["前端直调老平台 /sys/login<br/>验证码 + AES-128-GCM + X-Sign"]
     F --> E
     E --> G["authenticateWithToken<br/>→ Backend :8082"]
     G --> H["自研认证 bundle<br/>调老平台 /ems/auth/verify"]
@@ -128,7 +128,7 @@ flowchart TD
     I --> J["getEdges / subscribeChannels<br/>进入站点页"]
 ```
 
-两条路径只在"token 怎么拿到"处不同，拿到后**完全同构**。后端只实现一次。
+两条路径只在"token 怎么拿到"处不同，拿到后**完全同构**。后端只实现一次 `authenticateWithToken`。方式②由前端直接调老平台现成的 `/sys/login`，**后端不参与账号密码校验**（`authenticateWithPassword` 不启用）。
 
 ### 3.2 方式①：老平台菜单免登（推荐主路径）
 
@@ -165,38 +165,48 @@ sequenceDiagram
 
 ### 3.3 方式②：EMS 独立登录页（补充路径）
 
-适合收藏夹直达、菜单未授权但需受控访问的场景。
+适合收藏夹直达、菜单未授权但需受控访问的场景。**前端直接调老平台现成的 `/sys/login`**（契约 v1.0 Q11），EMS 后端不参与账号密码校验。
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant U as 用户
     participant FE as EMS 登录页
+    participant OP as 老平台 /sys/login
     participant BE as EMS 认证 bundle
-    participant OP as 老平台
 
     U->>FE: 打开 /ems/login
-    U->>FE: 输入老平台账号密码
-    FE->>BE: AuthenticateWithPasswordRequest
-    BE->>OP: POST /ems/auth/login（账号密码）
-    OP->>OP: PasswordUtil.encrypt 比库 + 签 JWT
-    OP-->>BE: {token, userId, edgeIds}
+    U->>FE: 输入账号密码 + 图形验证码
+    FE->>OP: GET /sys/randomImage/{checkKey} 取验证码
+    FE->>OP: POST /sys/login（AES-128-GCM 加密 body + X-Sign）
+    OP->>OP: Shiro 校验密码 + Redis 验证码 + 签 JWT
+    OP-->>FE: {token, userInfo}
+    FE->>BE: AuthenticateWithTokenRequest（token）
+    BE->>OP: POST /ems/auth/verify
+    OP-->>BE: {userId, username, edgeIds, valid}
     BE-->>FE: 认证成功（token 存内存）
-    FE->>FE: 后续同方式①
+    FE->>FE: getEdges → 进入站点页
 ```
 
-**关键**：老平台需新增 `POST /ems/auth/login`，内部复用现有校验逻辑，**对 EMS 屏蔽 AES-GCM + X-Sign 细节**。密码走此路径必须 HTTPS，接口要有防暴力破解（限流/验证码）。UI 上标明"使用充电运营平台账号登录"，避免用户误以为是独立系统。
+**前端适配三件事**（照搬老平台前端既有算法，MIT 协议，自研实现；严禁复制 `openems/ui/` 的 AGPL 代码）：
 
-### 3.4 老平台需提供的两个接口
+1. 图形验证码 `GET /sys/randomImage/{checkKey}`（`checkKey` 为前端时间戳字符串，base64 图片，Redis 缓存 60 秒）；
+2. AES-128-GCM 加密 body：随机 12 字节 IV 拼在密文头、16 字节 tag 在尾，整体 base64；key 走配置项（Q12，不写死源码）；
+3. `X-Sign = md5(升序参数 JSON + signatureSecret).toUpperCase()` + `X-TIMESTAMP` 头；`signatureSecret` 同样走配置项。
 
-均走内网 + IP 白名单，复用现有 Shiro/密码逻辑，不复制用户体系：
+密码走此路径**必须 HTTPS**。UI 上标明"使用充电运营平台账号登录"，避免用户误以为是独立系统。空 `edgeIds` 时拒绝登录并提示（Q3）。
 
-| 接口 | 用途 | 请求 | 返回 |
+### 3.4 老平台的接口清单
+
+**新增仅 1 个**，其余全部现成复用（契约 v1.0）：
+
+| 接口 | 来源 | 用途 | 请求 / 返回 |
 |---|---|---|---|
-| `POST /ems/auth/verify` | 校验 token（两方式共用） | 头 `X-Access-Token: <JWT>` | `{userId, username, edgeIds, valid}` |
-| `POST /ems/auth/login` | 账号密码换 token（方式②） | `{username, password}` | `{token, userId, edgeIds}` |
+| `POST /ems/auth/verify` | **本项目新增** | 校验 token（两方式共用） | 头 `X-Access-Token: <JWT>` → `{userId, username, edgeIds, valid}` |
+| `POST /sys/login` | 老平台现成 | 账号密码换 token（方式②） | AES-128-GCM 加密 body + `X-Sign` → `{token, userInfo}` |
+| `GET /sys/randomImage/{checkKey}` | 老平台现成 | 图形验证码（方式②） | `checkKey` 为时间戳字符串 → base64 图片 |
 
-`CasClientController.java` 第 78-81 行已有的"外部身份 → 签发 JWT → 写 Redis"模式可直接借鉴（`JwtUtil.sign` + `PREFIX_USER_TOKEN`）。
+verify 接口走内网 + IP 白名单 + 可选共享密钥（Q7，同一内网 IP），复用现有 Shiro/密码逻辑，不复制用户体系。`CasClientController.java:78-81` 的"外部身份 → 签发 JWT → 写 Redis"模式可直接借鉴（`JwtUtil.sign` + `PREFIX_USER_TOKEN`）。
 
 ### 3.5 Bundle 实现要点
 
@@ -204,9 +214,9 @@ sequenceDiagram
 
 | 方法 | 方式① | 方式② | 实现 |
 |---|---|---|---|
-| `authenticateWithToken(token)` | ✅ | ✅ | 调 `/ems/auth/verify` → `new PasswordAuthenticationResult(userId, login, token)` |
-| `authenticateWithPassword(u, p)` | — | ✅ | 调 `/ems/auth/login` → 拿 token 后转 verify |
-| `logout(token)` | ✅ | ✅ | no-op 或调老平台登出。**EMS 不是会话所有者，不建议真登出** |
+| `authenticateWithToken(token)` | ✅ | ✅ | **唯一主路径**：调 `/ems/auth/verify` → `new PasswordAuthenticationResult(userId, login, token)` |
+| `authenticateWithPassword(u, p)` | — | ❌ | **不启用**（契约 v1.0 Q11）：方式②由前端直调 `/sys/login`，后端不做账号密码校验 |
+| `logout(token)` | ✅ | ✅ | **no-op**（EMS 不是会话所有者，不主动让老平台 token 失效），仅清 EMS 侧本地会话 |
 
 `OnRequest` 随后用 `metadata.getUserByExternalId(userId)` 找到 User 完成登录——这段是上游逻辑，无需改动。
 
@@ -279,7 +289,7 @@ sequenceDiagram
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | P0 | 前端骨架、双端应用、协议层、mock 模式 | ✅ 已完成（`sl-ems-frontend`，typecheck/build 全通过） |
-| P1 | 老平台提供 `/ems/auth/verify` + `/ems/auth/login`；新增认证 bundle；前端 URL token 免登 + 登录页改造 | 待实施 |
+| P1 | 老平台新增 `/ems/auth/verify`；新增认证 bundle；前端 URL token 免登 + 登录页直调 `/sys/login` | 待实施 |
 | P2 | 关联表 + 自研 SQLServer Metadata，做用户-站点权限隔离 | 待实施 |
 | P3 | 真实设备/历史数据联调，补齐告警、通道配置等页面 | 待实施 |
 
@@ -295,8 +305,8 @@ sequenceDiagram
 |-|-|
 | `sl-ems-frontend/README.md` | 前端仓库总览、快速开始 |
 | `sl-ems-frontend/docs/protocol.md` | JSON-RPC 契约要点与踩坑记录 |
-| `sl-ems-frontend/docs/dual-login-modes.md` | 双登录方式的详细可行性分析与接口契约 |
-| `sl-ems-frontend/docs/authentication-and-integration.md` | Keycloak 澄清与最终认证架构 |
+| ~~`sl-ems-frontend/docs/dual-login-modes.md`~~ | ⚠️ **历史调研稿，已作废**：其中"后端 `/ems/auth/login`"方案已被契约 v1.0 删除，勿据此实施；现行方案看 [12 · §3](./12-integration-contract.md) |
+| ~~`sl-ems-frontend/docs/authentication-and-integration.md`~~ | ⚠️ **历史调研稿，已作废**：Keycloak 相关讨论已定案（不采用），仅留档；现行方案看 [12 篇](./12-integration-contract.md) |
 | `sl-ems-frontend/docs/edge-deployment.md` | 现场端随 Debian 包交付 |
 | `sl-ems-frontend/docs/mock-mode.md` | 本地演示模式 |
 | `../io.openems.backend.authentication.api/src/.../AuthUserPasswordAuthenticationService.java` | 可替换的认证服务接口（EPL） |

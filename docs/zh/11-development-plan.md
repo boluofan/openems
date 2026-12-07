@@ -21,8 +21,8 @@
 | 阶段 | 名称 | 主要产出 | 前置 | 对应第 10 篇 |
 |---|---|---|---|---|
 | S0 | 准备与契约冻结 | 分支规范、接口契约文档、环境清单 | — | — |
-| S1 | 认证内核打通 | 老平台 2 个接口 + `authentication.platform20` bundle + 8082 可用 | S0 | P1 后端部分 |
-| S2 | 前端接入真实认证 | 菜单免登 + 独立登录页，前端脱离 mock | S1（可并行开发） | P1 前端部分 |
+| S1 | 认证内核打通 | 老平台**仅 1 个** `/ems/auth/verify` + `authentication.platform20` bundle + 8082 可用 | S0 | P1 后端部分 |
+| S2 | 前端接入真实认证 | 菜单免登 + 独立登录页直调 `/sys/login`，前端脱离 mock | S1（可并行开发） | P1 前端部分 |
 | S3 | 实时数据联调 | 真实站点列表/能量流/历史曲线跑通 | S1 + S2 | P3 数据部分 |
 | S4 | 权限隔离 | 关联表 + SQLServer Metadata，用户只看自己的站 | S3 | P2 |
 | S5 | 现场端交付 | edge-console 功能补齐 + 随 Debian 包出货 | S3（可并行） | P3 现场部分 |
@@ -143,9 +143,9 @@ flowchart TD
 | 编号 | 任务 | 涉及位置 |
 |---|---|---|
 | S0-1 | 建立三方分支规范：老平台 `feature/ems-auth`、OpenEMS `base-pro`（保持）、前端独立仓库 `main` | 三个仓库 |
-| S0-2 | 冻结 `/ems/auth/verify` 契约：`X-Access-Token` 入参，返回 `{userId, username, edgeIds, valid}` | [双登录方式文档](../../../sl-ems-frontend/docs/dual-login-modes.md) |
-| S0-3 | ✅ 冻结完成：契约 v1.0（2026-12-07）覆盖 `/ems/auth/verify` 与现成 `/sys/login` 的对接字段 | 同上 |
-| S0-4 | 确定 userId 的稳定映射键（用 `sys_user.id` 还是 `username`），写入关联表设计 | 老平台 |
+| ~~S0-2~~ | ~~冻结 `/ems/auth/verify` 契约~~ ✅ 已并入 S0-3 | — |
+| S0-3 | ✅ **冻结完成**：[契约 v1.0](./12-integration-contract.md)（2026-12-07）覆盖 `/ems/auth/verify` 与现成 `/sys/login` 的对接字段，10 项待定点全部确认 | [12 · 三方对接契约](./12-integration-contract.md) |
+| S0-4 | ✅ **已定**：userId 映射键用 `sys_user.id`（String 雪花 ID，Q2），写入关联表设计 | 老平台 |
 | S0-5 | 列出本机联调环境清单：SQLServer、Redis、老平台后端、JDK 21、Node 22 + pnpm 11 | 环境 |
 | S0-6 | 确认内网 IP 白名单策略与 HTTPS 证书（生产预置，本地可 HTTP） | 运维 |
 
@@ -163,7 +163,7 @@ flowchart TD
 
 **目标**：让一个老平台 token 能在 EMS 后端换成合法会话，8082 端口真正可用。
 
-**前置**：S0 完成；老平台 verify/login 接口可调用。
+**前置**：S0 完成；老平台 `/ems/auth/verify` 可调用（`/sys/login` 为现成接口，无需老平台改造）。
 
 #### S1-A · 老平台侧（A 线）
 
@@ -184,7 +184,7 @@ flowchart TD
 | S1-B1 | 新建 bundle `io.openems.backend.authentication.platform20` | 目录/`.classpath`/`bnd.bnd`/`readme.adoc`，结构照 `io.openems.backend.authentication.oauth2` |
 | S1-B2 | 实现 `AuthUserPasswordAuthenticationService` | 三方法：`authenticateWithToken` 调 `/ems/auth/verify`（主路径）；`authenticateWithPassword` 空实现/不启用（前端直调 `/sys/login`，Q11）；`logout` no-op（EMS 不是会话所有者） |
 | S1-B3 | 返回 `PasswordAuthenticationResult` | `new PasswordAuthenticationResult(userId, login, token)`，`userId` 用 S0-4 冻结的映射键 |
-| S1-B4 | 写 `Config.java` | 配置老平台 base URL、接口超时、可选固定 token；`ConfigurationPolicy.REQUIRE` |
+| S1-B4 | 写 `Config.java` | 配置老平台 base URL、接口超时、可选共享密钥（Q7）；`ConfigurationPolicy.REQUIRE`。**无"永久 token"配置**（契约 v1.0 §3.0） |
 | S1-B5 | 自建 application 模块 + `cnf/<vendor>.bnd` | **不改** `BackendApp.bndrun`；新 bndrun 里纳入新 bundle，排除上游 `authentication.oauth2` 避免两个实现竞争 |
 | S1-B6 | 配齐 8082 的 4 个必需组件 | `JsonRpcRequestHandler`（Core 自带）、`Metadata.Dummy`、`Edge.Manager`、`Timedata.Dummy`，缺一个 8082 都不会监听 |
 | S1-B7 | 本地验证 8082 监听 | `netstat -ano \| findstr :8082`，确认 `0.0.0.0:8082 LISTENING` |
@@ -195,16 +195,17 @@ flowchart TD
 
 | 编号 | 任务 |
 |---|---|
-| S1-C1 | curl 直调两个老平台接口，核对返回字段与契约完全一致 |
+| S1-C1 | curl 直调 `/ems/auth/verify`，并确认 `/sys/login` 前端调用链（AES-128-GCM + X-Sign）可拿 token，核对字段与契约一致 |
 | S1-C2 | 用 JSON-RPC 客户端（前端 mock 关闭）发 `AuthenticateWithTokenRequest`，确认返回 success + token + user |
-| S1-C3 | 发 `AuthenticateWithPasswordRequest`，确认同一会话路径 |
+| ~~S1-C3~~ | ~~发 `AuthenticateWithPasswordRequest`~~ **已取消**（Q11）：方式②由前端直调 `/sys/login`，后端不做密码校验，不需验证此路径 |
 
-**交付物**：两个老平台接口 + 认证 bundle + vendor application + 8082 可用 + 单元测试。
+**交付物**：1 个新增老平台接口（verify）+ 认证 bundle + vendor application + 8082 可用 + 单元测试。
 
 **验收标准**：
-- `curl -X POST http://<老平台>/ems/auth/verify -H "X-Access-Token: <JWT>"` 返回 `{valid:true, userId, ...}`；
+- `curl -X POST http://<老平台>/ems/auth/verify -H "X-Access-Token: <JWT>"` 返回 `{valid:true, userId, edgeIds, ...}`；
 - `netstat -ano | findstr :8082` 有监听；
-- 两种认证请求都返回 `result: {token, user, edges}`，且 `user.id` 与老平台 userId 一致；
+- `AuthenticateWithTokenRequest` 返回 `result: {token, user, edges}`，且 `user.id` 与老平台 `sys_user.id` 一致；
+- 前端直接调 `/sys/login` 能拿 token（验证码 + AES-128-GCM + X-Sign），空 `edgeIds` 被拒绝登录（Q3）；
 - `./gradlew.bat checkstyleMain` 零警告，`resolve` 后 bndrun 的 `git diff` 为空。
 
 **风险与回退**：
@@ -222,7 +223,7 @@ flowchart TD
 | 编号 | 任务 | 涉及文件 |
 |---|---|---|
 | S2-1 | 改造会话初始化：URL `token` 参数 → `loginWithToken`；读完立即 `history.replaceState` 清除参数 | `apps/cloud-console/src/views/LoginView.vue`、`src/stores/session.ts` |
-| S2-2 | 独立登录页改走 `AuthenticateWithPasswordRequest`，UI 文案标明"使用充电运营平台账号登录" | `LoginView.vue` |
+| S2-2 | 独立登录页**前端直调 `/sys/login`**：验证码 + AES-128-GCM 加密 + X-Sign 签名，拿 token 后走 `loginWithToken`；UI 文案标明"使用充电运营平台账号登录" | `apps/cloud-console/src/api/login.ts`（新增）、`LoginView.vue` |
 | S2-3 | 关闭日志里的 token 打印；错误提示统一为"账号或密码错误/登录已过期" | 同上 |
 | S2-4 | 生产 WebSocket 改同源 `/ems/ws`；Vite dev 配 proxy 到 8082 | `apps/cloud-console/vite.config.ts`、`packages/shared/src/protocol/factories.ts` |
 | S2-5 | 构建产物部署到老平台 nginx `/ems/` 路径，配 `/ems/ws` → 8082 反代 | 运维 nginx 配置 |
@@ -233,7 +234,7 @@ flowchart TD
 
 **验收标准**：
 - 在老平台点菜单能免登进入 EMS 站点列表，浏览器地址栏**看不到** token；
-- 直接访问 `/ems/login` 输入老平台账号密码能进入；
+- 直接访问 `/ems/login` 输入老平台账号密码（含图形验证码）能进入，网络面板确认先调 `/sys/login` 再调 `authenticateWithToken`；
 - 浏览器 DevTools 的网络面板确认 WebSocket 走 `/ems/ws`（同源），无跨域报错；
 - 删除 `.env.local` 的 `VITE_USE_MOCK` 后功能仍正常。
 
@@ -378,7 +379,7 @@ flowchart TD
 | [本篇 · 项目开发计划](./11-development-plan.md) | **怎么做**：阶段拆分、任务清单、验收标准、依赖与风险 |
 | [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（✅ v1.0 已冻结，10 项待定点全部确认） |
 | [前端协议对接说明](../../../sl-ems-frontend/docs/protocol.md) | 协议字段逐条实证与踩坑记录 |
-| [双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md) | 方式①/②的接口契约与时序图细节 |
+| ~~[双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md)~~ | ⚠️ **历史调研稿，已作废**：含已废弃的后端 `/ems/login` 方案，勿据此实施；以 [12 · 契约 v1.0](./12-integration-contract.md) 为准 |
 | [演示模式说明](../../../sl-ems-frontend/docs/mock-mode.md) | 无后端时的 UI 验证手段 |
 | [Edge 交付说明](../../../sl-ems-frontend/docs/edge-deployment.md) | S5 的打包步骤细节 |
 | [06 · 上游 UI 行为契约](./06-ui-and-scenarios.md) | 上游功能清单（仅参考，不复制代码） |
@@ -392,8 +393,8 @@ flowchart TD
 
 按依赖顺序，**现在就可以启动**的是三件互不阻塞的事：
 
-1. **S0-2/S0-3**：冻结两个接口的契约文档（只需确认字段，不需写代码）；
+1. ~~**S0-2/S0-3**：冻结接口契约~~ ✅ **已完成**（契约 v1.0，2026-12-07），无需再做；
 2. **S1-A1~A5**：老平台仅新增 `/ems/auth/verify`，`/sys/login` 现成复用；
-3. **S2-1~S2-4**：前端在 mock 下先完成免登与登录页改造（关闭 mock 即可切真实）。
+3. **S2-1~S2-4**：前端在 mock 下先完成免登与登录页直调 `/sys/login` 的改造（关闭 mock 即可切真实）。
 
 B 线的 bundle 骨架（S1-B1~B4）也可同步开工，等 A 线接口就绪再联调。

@@ -172,7 +172,7 @@ EMS 后端 (认证 bundle + Metadata)
 **结论（Q11 确认）**：独立登录页由 **EMS 前端直接调老平台 `/sys/login`（带验证码）**，前端适配 **AES-GCM 加密 + X-Sign 签名**；`/sys/mLogin`（免验证码）**不采用**。老平台后端零改动。
 
 > 2026-12-07 核实源码，加密细节与文档初稿有出入，以本节为准：
-> - 实际算法是 **AES-128-GCM/NoPadding**（不是 CBC；"AES-GCM" 是 GCM 的中文音译误写）。前端 `aesUtil.js:105` 的 `encryptByGCM()` 用 `crypto.randomBytes(12)` 生成随机 IV，输出格式为 `base64(12字节IV ‖ 密文 ‖ 16字节tag)`；后端 `AESUtil.java:121` 以 `AES/GCM/NoPadding` + `GCMParameterSpec` 解密，前后端**天然一致**。
+> - 实际算法是 **AES-128-GCM/NoPadding**（不是 CBC；"AES-EWU" 是 GCM 的中文音译误写）。前端 `aesUtil.js:105` 的 `encryptByGCM()` 用 `crypto.randomBytes(12)` 生成随机 IV，输出格式为 `base64(12字节IV ‖ 密文 ‖ 16字节tag)`；后端 `AESUtil.java:121` 以 `AES/GCM/NoPadding` + `GCMParameterSpec` 解密，前后端**天然一致**。
 > - key 是 **base64 字符串**（`login.js:8` 的 `CkpVHdQaHk4O1xYyvbwDJg==`，解码后 16 字节），iv 字段（`abcdef1234567890`）在 GCM 路径下**不参与加密**，仅 `findAesKeyAndIv()` 用来判断是否开启加密。
 > - `X-Sign` = `md5(升序排列的参数JSON + signatureSecret).toUpperCase()`，`signatureSecret` 见 `signMd5Utils.js:5`。
 
@@ -573,7 +573,7 @@ DMZ / 应用区
 | Q10 | 阶段一 ALL ADMIN | **允许**（Dummy Metadata 返回全部站点），与 Q3 空列表拒绝并存 | §6.3 |
 | Q12 | 生产 AES key / signatureSecret | **配置项，不写死**，生产发布时替换；源码里的默认值不得用于生产 | §3.2、§7.3 |
 
-> **源码核实补充**（2026-12-07）：后端 `AESUtil.java:121` 为 `AES/GCM/NoPadding`，前端 `login.js:30` 调 `encryptByGCM()`。文档初稿的 "AES-GCM" 是 GCM 的中文音译误写，v1.0 统一为 **AES-128-GCM**。
+> **源码核实补充**（2026-12-07）：后端 `AESUtil.java:121` 为 `AES/GCM/NoPadding`，前端 `login.js:30` 调 `encryptByGCM()`。文档初稿的 "AES-EWU" 是 GCM 的中文音译误写，v1.0 统一为 **AES-128-GCM**。
 
 ### 10.1 决策后的待办（不属于契约变更，属于实施任务）
 

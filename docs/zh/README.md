@@ -79,6 +79,27 @@ flowchart LR
 
 > `index.html` 由 `build.py` 从本目录的 markdown 生成，属于构建产物。若要长期维护，**以 `.md` 为准**，改完重新生成即可。
 
+## ⚠️ 已作废方案清单（勿据此实施）
+
+开发过程中曾评估、后经审核或源码核实**废弃**的方案汇总于此。文档中若仍出现这些字样，均为历史留档或反例说明，**不是现行做法**。
+
+| 已作废方案 | 现行做法 | 作废依据 |
+|-|-|-|
+| 老平台新增 `POST /ems/auth/login`（账号密码换 token，后端转发屏蔽加密细节） | **前端直调老平台现成的 `/sys/login`**（验证码 + AES-128-GCM + X-Sign），老平台零改动 | [12 · 契约 v1.0 Q11](./12-integration-contract.md)；老平台 `LoginController.java:86` 已有该接口 |
+| 老平台一次新增 2 个认证接口（verify + login） | **仅新增 1 个** `/ems/auth/verify`；登录接口、验证码接口全部现成复用 | [12 · §3](./12-integration-contract.md) |
+| 后端 `authenticateWithPassword` 转发账号密码 | **不启用**；两条登录路径都汇入 `authenticateWithToken` → verify | [12 · §5.2](./12-integration-contract.md) |
+| 免验证码的 `/sys/mLogin` 作为正式登录路径 | **不采用**（安全级别低一档），仅作极端情况下的兜底，启用需走变更流程 | [12 · §3.2 / Q11](./12-integration-contract.md) |
+| 认证走 Keycloak / OAuth（上游默认） | **不引入 Keycloak**，全部对接老平台 Shiro + JWT | [12 · §2](./12-integration-contract.md)、[10 · §2.2](./10-custom-ui-and-auth.md) |
+| "永久 token" / "固定 token 配置项" | **不存在也不需要**；JWT 有效期 7 天，靠老平台菜单免登无感续期 | [12 · §3.0](./12-integration-contract.md) |
+| bundle 名 `io.openems.backend.authentication.jeecg` | `io.openems.backend.authentication.platform20` | [12 · Q4](./12-integration-contract.md) |
+| \"AES-EWU\" 算法名 | **AES-128-GCM**（源核实：`AESUtil.java:121`、`aesUtil.js:105`）；旧写法是中文音译误写 | [12 · §3.2](./12-integration-contract.md) |
+| `stationId → edgeId` 映射表（方案 B） | **阶段一用方案 A（相等）**，场站增多或出现一站多 Edge 时再切 B | [12 · §6.2 / Q1](./12-integration-contract.md) |
+| `io.openems.edge.meter.eastron`（私有无授权） | **已彻底删除**；现场接 SDM 表照 `io.openems.edge.meter.chint` 自写驱动 | [08 · §4.1](./08-license-and-commercial.md) |
+| `io.openems.edge.katek.edcom` + `kaco.blueplanet.hybrid10`（LGPL） | **已从 EdgeApp.bndrun 摘除**，源码目录保留；需要时加回装配即可 | [08 · §4.2](./08-license-and-commercial.md) |
+| 上游 `ui/`（AGPL） | **已整体删除**，前端全自研（独立仓库） | [08 · §3.4](./08-license-and-commercial.md) |
+
+> 前端仓库的两份早期调研稿 `sl-ems-frontend/docs/dual-login-modes.md` 与 `authentication-and-integration.md` 亦已标记作废，内含废弃的 `/ems/auth/login` 与 Keycloak 方案，勿据此实施。
+
 ## 交付模板
 
 | 文件 | 用途 | 何时用 |
