@@ -248,6 +248,17 @@ reporting {
     }
 }
 
+/*
+ * 合规边界检查：拦截自研代码复制上游实现、改动上游文件或静态嵌入第三方库。
+ * 与 CI 共用 tools/check-compliance.py，确保本地自查与 CI 规则一致。
+ */
+tasks.register<Exec>("checkCompliance") {
+	group = "OpenEMS-Build"
+	description = "检查自研代码是否触碰上游实现或改动上游文件"
+	val python = if (System.getProperty("os.name").lowercase().contains("windows")) "python" else "python3"
+	commandLine(python, "${rootDir}/tools/check-compliance.py")
+}
+
 tasks.register("buildComponents") {
 	subprojects.forEach { proj ->
 		if (proj.tasks.names.contains("compileJava")) {

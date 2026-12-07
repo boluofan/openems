@@ -351,7 +351,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
   - `upstream/`（EPL 原样，禁止手改）
   - `upstream-patches/`（对 EPL 的改动，用 patch 形式管理 → 便于一键导出开源）
   - `proprietary/`（你自研 bundle，闭源）
-- [ ] **禁止跨层复制**：CI 加一条检查，禁止 `proprietary/` 里出现 `io.openems` 包内的实现代码（只允许 import）
+- [x] ~~**禁止跨层复制**~~ ✅ 2026-12-07 已接入 CI：脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py)，GitHub Actions 与 `./gradlew checkCompliance` 共用同一套规则，能力边界见 §7.4
 - [x] ~~**剔除 eastron**~~ ✅ 2026-12-01 已移除（目录 + bndrun 两处，App 死链保留）
 - [x] ~~**非 KATEK 场景剔除 katek**~~ ✅ 2026-12-07 已排除装配（`EdgeApp.bndrun` 四处，连同唯一消费者 KACO hybrid10；源码目录保留）
 - [x] ~~**前端决策**：方案 A/B/C 三选一~~ ✅ 选定方案 C：`ui/` 已整体删除（2026-12-01，1644 个文件，含 `ui/AGENTS.md`），配套清理见 §3.4
@@ -374,6 +374,23 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 - [ ] **供应商条款**：如果你的 EPC 分包商也改代码，合同里要求他们把 EPL 改动回传给你，避免源码义务失控
 - [ ] **出口/认证**：协议本身不影响 CE / 3C / 并网认证，但认证机构可能要求提供软件物料清单
 
+### 7.4 CI 合规边界检查（`tools/check-compliance.py`）
+
+自研 bundle 一律放 `proprietary/`，只允许 `import` / `extends` / `implements` 上游类型。检查脚本已接入 `.github/workflows/build.yml`，本地可跑 `./gradlew checkCompliance`（或 `python3 tools/check-compliance.py`）。
+
+| 检查项 | 拦截内容 | 能力 |
+|-|-|-|
+| `namespace` | `proprietary/` 下声明 `package io.openems.*`，或源码落在 `io/openems/` 路径 | **强**：硬规则，零误报；import 不受限 |
+| `clones` | 自研方法体与上游任一方法体相似度 ≥ 65%（归一化 token 的 5-gram Jaccard，≥ 25 token 才参与） | **较强**：能抓到"复制后改名/改注释"；高度重写的代码抓不到，仍需评审 |
+| `upstream` | 相对基线 `3eb006a` 修改 `io.openems.*` 任何文件（含未提交改动） | **强**：git diff 事实判定；白名单仅允许 eastron 整体删除与 `EdgeApp.bndrun` 那 6 行装配摘除 |
+| `sdk` | `proprietary/` 内嵌 `.jar`/`.so`/`.dll`，`-includeresource` 嵌 jar，已知高风险依赖，`System.loadLibrary`/`Native.load` | **弱**：只能做粗筛。许可证判定与链接方式无法由 CI 可靠判断，后两项只告警不阻断 |
+
+**关键结论**：三个坑里，前两个（复制上游实现、改上游 core）可以用 CI 强拦截；第三个（厂商 SDK 的 LGPL/GPL 义务）**不能只靠 CI**——静态分析无法判断 SDK 许可证与链接语义，必须由人工在引入依赖时确认，并把结论写进 `SOURCE-OFFER.txt` 的第三方组件清单。
+
+- 克隆检测的阈值与基线写在脚本顶部常量，调整后须同步本节；
+- 确需修改上游文件时，走 `upstream-patches/` + 更新脚本白名单 + 在 `SOURCE-OFFER.txt` 登记，三者缺一不可；
+- 脚本在基线 tag 缺失时会自动从 `origin` 拉取 `2026.11.0`；离线环境可用 `--no-fetch` 跳过该项（会给出告警）。
+
 ---
 
 ## 8. 风险矩阵
@@ -384,7 +401,7 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 | 前端 AGPL 违规 | 从 git 历史恢复 `ui/` 并改品牌 | 同上，且 AGPL 惩罚性更强（覆盖整个前端） | ✅ 已整体删除；自研前端另仓 |
 | 用了 eastron 私有 bundle | 直接发默认发行包（或从 git 历史误恢复该目录） | 被 Microcare 主张侵权 | ✅ 已从本仓库移除；自建 bndrun 里不要再加回 |
 | 误把 katek 打进发行包 | 从上游 `EdgeApp.bndrun` 重新生成装配，或未履行 LGPL 义务 | 触发 LGPL 声明/替换义务，户用产品还有反 Tivoization 要求 | ✅ 已排除装配；若恢复须连同 KACO 驱动一起加回并履行 LGPL |
-| 把 EPL 代码抄进私有模块 | 图省事复制实现 | 私有模块被迫开源，商业价值丧失 | CI 检查 + 代码评审 |
+| 把 EPL 代码抄进私有模块 | 图省事复制实现 | 私有模块被迫开源，商业价值丧失 | ✅ CI 强拦截（`namespace` + `clones`，见 §7.4）+ 代码评审兜底 |
 | 用了 2018 年前的版本 | 拿了老 tag | 实际是 AGPL 义务，全栈开源 | 只用 2018-05-13 之后的版本 |
 | 商标侵权 | 产品名叫 "OpenEMS xxx" | 被要求改名、下架 | 只做"基于…开发"的表述 |
 | 上游未来换协议 | 几年后上游改 AGPL | 已获授权不可撤销，但你无法升级 | 锁定 fork，做长期维护准备 |
