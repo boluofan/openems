@@ -106,11 +106,20 @@ def vendor_bundles() -> list[Path]:
     )
 
 
+# bnd/Gradle 构建产物目录，属于 gitignore 内容，不是随包交付的源码或资源
+BUILD_DIRS = frozenset({"bin", "bin_test", "generated", "build"})
+
+
 def vendor_files(suffix: str) -> list[Path]:
-    """收集所有自研 bundle 内的指定后缀文件。"""
+    """收集所有自研 bundle 内的指定后缀文件，排除构建产物目录。"""
     found: list[Path] = []
     for base in vendor_bundles():
-        found.extend(p for p in base.rglob("*" + suffix) if p.is_file())
+        for path in base.rglob("*" + suffix):
+            if not path.is_file():
+                continue
+            if any(part in BUILD_DIRS for part in path.relative_to(base).parts[:-1]):
+                continue
+            found.append(path)
     return sorted(found)
 
 
