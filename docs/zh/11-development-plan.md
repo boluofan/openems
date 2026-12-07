@@ -379,7 +379,7 @@ flowchart TD
 | [本篇 · 项目开发计划](./11-development-plan.md) | **怎么做**：阶段拆分、任务清单、验收标准、依赖与风险 |
 | [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（✅ v1.0 已冻结，12 项决策全部确认） |
 | [前端协议对接说明](../../../sl-ems-frontend/docs/protocol.md) | 协议字段逐条实证与踩坑记录 |
-| ~~[双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md)~~ | 历史调研稿，勿据此实施；以 [12 号契约](./12-integration-contract.md) 为准 |
+| [前端认证与集成方案](../../../sl-ems-frontend/docs/authentication-and-integration.md) | 前端侧最终接入方案（按 [12 号契约](./12-integration-contract.md) v1.0 重写） |
 | [演示模式说明](../../../sl-ems-frontend/docs/mock-mode.md) | 无后端时的 UI 验证手段 |
 | [Edge 交付说明](../../../sl-ems-frontend/docs/edge-deployment.md) | S5 的打包步骤细节 |
 | [06 · 上游 UI 行为契约](./06-ui-and-scenarios.md) | 上游功能清单（仅参考，不复制代码） |

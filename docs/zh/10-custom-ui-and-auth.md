@@ -305,7 +305,7 @@ verify 接口走内网 + IP 白名单 + 可选共享密钥（Q7，同一内网 I
 |-|-|
 | `sl-ems-frontend/README.md` | 前端仓库总览、快速开始 |
 | `sl-ems-frontend/docs/protocol.md` | JSON-RPC 契约要点与踩坑记录 |
-| ~~`sl-ems-frontend/docs/dual-login-modes.md`~~ / ~~`authentication-and-integration.md`~~ | 历史调研稿，勿据此实施；以 [12 号契约](./12-integration-contract.md) 为准 |
+| [前端认证与集成方案](../../../sl-ems-frontend/docs/authentication-and-integration.md) | 前端侧最终接入方案（已按 [12 号契约](./12-integration-contract.md) v1.0 重写）；旧调研稿 `dual-login-modes.md` 已删除 |
 | `sl-ems-frontend/docs/edge-deployment.md` | 现场端随 Debian 包交付 |
 | `sl-ems-frontend/docs/mock-mode.md` | 本地演示模式 |
 | `../io.openems.backend.authentication.api/src/.../AuthUserPasswordAuthenticationService.java` | 可替换的认证服务接口（EPL） |
