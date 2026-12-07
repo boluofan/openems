@@ -144,7 +144,7 @@ flowchart TD
 |---|---|---|
 | S0-1 | 建立三方分支规范：老平台 `feature/ems-auth`、OpenEMS `base-pro`（保持）、前端独立仓库 `main` | 三个仓库 |
 | ~~S0-2~~ | ~~冻结 `/ems/auth/verify` 契约~~ ✅ 已并入 S0-3 | — |
-| S0-3 | ✅ **冻结完成**：[契约 v1.0](./12-integration-contract.md)（2026-12-07）覆盖 `/ems/auth/verify` 与现成 `/sys/login` 的对接字段，10 项待定点全部确认 | [12 · 三方对接契约](./12-integration-contract.md) |
+| S0-3 | ✅ **冻结完成**：[契约 v1.0](./12-integration-contract.md)（2026-12-07）覆盖 `/ems/auth/verify` 与现成 `/sys/login` 的对接字段，12 项决策全部确认 | [12 · 三方对接契约](./12-integration-contract.md) |
 | S0-4 | ✅ **已定**：userId 映射键用 `sys_user.id`（String 雪花 ID，Q2），写入关联表设计 | 老平台 |
 | S0-5 | 列出本机联调环境清单：SQLServer、Redis、老平台后端、JDK 21、Node 22 + pnpm 11 | 环境 |
 | S0-6 | 确认内网 IP 白名单策略与 HTTPS 证书（生产预置，本地可 HTTP） | 运维 |
@@ -171,7 +171,7 @@ flowchart TD
 |---|---|---|
 | S1-A1 | 新增 `EmsAuthController.java` | 放在 `jeecg-boot-module-system` 的 `org.jeecg.modules.ems.controller` 包下 |
 | S1-A2 | 实现 `POST /ems/auth/verify` | 读 `X-Access-Token` 头 → 复用 `ShiroRealm.checkUserTokenIsEffect()` 的查库 + Redis 逻辑 → 返回 userId/username/edgeIds |
-| ~~S1-A3~~ | ~~实现 `POST /ems/auth/login`~~ | **已取消**（v1.0 契约 Q11）：账号密码换 token 由前端直接调老平台现成的 `/sys/login`（带验证码 + AES-128-GCM + X-Sign），老平台零改动 |
+| ~~S1-A3~~ | ~~实现 `POST /ems/auth/login`~~ | 已取消，改用现成 `/sys/login`（Q11） |
 | S1-A4 | verify 接口加防护 | IP 白名单 + 可选共享密钥（Q7，同一内网 IP）；防暴力限流复用 jeecg 现有 Redis 计数；`/sys/login` 自带验证码，无需额外加 |
 | S1-A5 | 接口加内网访问限制 | 仅允许 EMS 后端 IP，不暴露公网 |
 
@@ -184,7 +184,7 @@ flowchart TD
 | S1-B1 | 新建 bundle `io.openems.backend.authentication.platform20` | 目录/`.classpath`/`bnd.bnd`/`readme.adoc`，结构照 `io.openems.backend.authentication.oauth2` |
 | S1-B2 | 实现 `AuthUserPasswordAuthenticationService` | 三方法：`authenticateWithToken` 调 `/ems/auth/verify`（主路径）；`authenticateWithPassword` 空实现/不启用（前端直调 `/sys/login`，Q11）；`logout` no-op（EMS 不是会话所有者） |
 | S1-B3 | 返回 `PasswordAuthenticationResult` | `new PasswordAuthenticationResult(userId, login, token)`，`userId` 用 S0-4 冻结的映射键 |
-| S1-B4 | 写 `Config.java` | 配置老平台 base URL、接口超时、可选共享密钥（Q7）；`ConfigurationPolicy.REQUIRE`。**无"永久 token"配置**（契约 v1.0 §3.0） |
+| S1-B4 | 写 `Config.java` | 配置老平台 base URL、接口超时、可选共享密钥（Q7）；`ConfigurationPolicy.REQUIRE`。**无"永久 token"配置**（契约 v1.0 §2.1） |
 | S1-B5 | 自建 application 模块 + `cnf/<vendor>.bnd` | **不改** `BackendApp.bndrun`；新 bndrun 里纳入新 bundle，排除上游 `authentication.oauth2` 避免两个实现竞争 |
 | S1-B6 | 配齐 8082 的 4 个必需组件 | `JsonRpcRequestHandler`（Core 自带）、`Metadata.Dummy`、`Edge.Manager`、`Timedata.Dummy`，缺一个 8082 都不会监听 |
 | S1-B7 | 本地验证 8082 监听 | `netstat -ano \| findstr :8082`，确认 `0.0.0.0:8082 LISTENING` |
@@ -197,7 +197,7 @@ flowchart TD
 |---|---|
 | S1-C1 | curl 直调 `/ems/auth/verify`，并确认 `/sys/login` 前端调用链（AES-128-GCM + X-Sign）可拿 token，核对字段与契约一致 |
 | S1-C2 | 用 JSON-RPC 客户端（前端 mock 关闭）发 `AuthenticateWithTokenRequest`，确认返回 success + token + user |
-| ~~S1-C3~~ | ~~发 `AuthenticateWithPasswordRequest`~~ **已取消**（Q11）：方式②由前端直调 `/sys/login`，后端不做密码校验，不需验证此路径 |
+| ~~S1-C3~~ | ~~发 `AuthenticateWithPasswordRequest`~~ | 已取消，后端不做密码校验（Q11） |
 
 **交付物**：1 个新增老平台接口（verify）+ 认证 bundle + vendor application + 8082 可用 + 单元测试。
 
@@ -377,9 +377,9 @@ flowchart TD
 |---|---|
 | [10 · 自研前端与登录授权方案](./10-custom-ui-and-auth.md) | **做什么**：双前端架构、两种登录、权限模型、部署边界（已定稿） |
 | [本篇 · 项目开发计划](./11-development-plan.md) | **怎么做**：阶段拆分、任务清单、验收标准、依赖与风险 |
-| [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（✅ v1.0 已冻结，10 项待定点全部确认） |
+| [12 · 三方系统初版对接契约](./12-integration-contract.md) | **对接字段**：S0 冻结契约的产出物，三方接口字段级定义（✅ v1.0 已冻结，12 项决策全部确认） |
 | [前端协议对接说明](../../../sl-ems-frontend/docs/protocol.md) | 协议字段逐条实证与踩坑记录 |
-| ~~[双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md)~~ | ⚠️ **历史调研稿，已作废**：含已废弃的后端 `/ems/login` 方案，勿据此实施；以 [12 · 契约 v1.0](./12-integration-contract.md) 为准 |
+| ~~[双登录方式详细分析](../../../sl-ems-frontend/docs/dual-login-modes.md)~~ | 历史调研稿，勿据此实施；以 [12 号契约](./12-integration-contract.md) 为准 |
 | [演示模式说明](../../../sl-ems-frontend/docs/mock-mode.md) | 无后端时的 UI 验证手段 |
 | [Edge 交付说明](../../../sl-ems-frontend/docs/edge-deployment.md) | S5 的打包步骤细节 |
 | [06 · 上游 UI 行为契约](./06-ui-and-scenarios.md) | 上游功能清单（仅参考，不复制代码） |

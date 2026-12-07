@@ -4,7 +4,7 @@
 >
 > 上游 `ui/` 已删除（2026-12-01）。前端一律自研，代码在**独立仓库** `C:\dev\Projects\sl-ems-frontend`，不进本仓库的 Gradle/bnd 构建链。本篇说明"做成什么样、怎么登录、怎么部署、边界在哪"，协议行为细节见 [06](./06-ui-and-scenarios.md)，法律依据见 [08](./08-license-and-commercial.md) 与 [09](./09-commercial-baseline.md)。
 >
-> ⚠️ **认证方案以 [12 · 三方对接契约 v1.0](./12-integration-contract.md) 为准**。本篇认证章节已按 v1.0 重写：账号密码换 token 由**前端直调老平台现成的 `/sys/login`**（验证码 + AES-128-GCM + X-Sign），老平台**仅新增 1 个** `/ems/auth/verify`；原"新增 `/ems/auth/login`、后端转发账号密码"的设想已整体删除，不再作为兜底方案保留。bundle 名为 `io.openems.backend.authentication.platform20`。
+> **认证字段与接口以 [12 · 三方对接契约 v1.0](./12-integration-contract.md) 为准**（已冻结）。前端方案已定：**自研前端通过 WebSocket JSON-RPC 对接后端**；账号密码换 token 由前端直调 `/sys/login`。
 > **本篇关键术语**（点击跳到 [00 技术名词说明](./00-技术名词说明.md)）：[双前端](./00-技术名词说明.md#双前端) · [edge-console](./00-技术名词说明.md#edge-console) · [cloud-console](./00-技术名词说明.md#cloud-console) · [EmsApi](./00-技术名词说明.md#EmsApi) · [RpcClient](./00-技术名词说明.md#RpcClient) · [DTO](./00-技术名词说明.md#DTO) · [edgeRpc](./00-技术名词说明.md#edgeRpc) · [菜单免登](./00-技术名词说明.md#菜单免登) · [独立登录页](./00-技术名词说明.md#独立登录页) · [IdP](./00-技术名词说明.md#IdP) · [认证](./00-技术名词说明.md#认证) · [授权](./00-技术名词说明.md#授权) · [站点权限](./00-技术名词说明.md#站点权限) · [JWT](./00-技术名词说明.md#JWT) · [mock 模式](./00-技术名词说明.md#mock 模式)
 
 ## 0. 先给结论
@@ -305,8 +305,7 @@ verify 接口走内网 + IP 白名单 + 可选共享密钥（Q7，同一内网 I
 |-|-|
 | `sl-ems-frontend/README.md` | 前端仓库总览、快速开始 |
 | `sl-ems-frontend/docs/protocol.md` | JSON-RPC 契约要点与踩坑记录 |
-| ~~`sl-ems-frontend/docs/dual-login-modes.md`~~ | ⚠️ **历史调研稿，已作废**：其中"后端 `/ems/auth/login`"方案已被契约 v1.0 删除，勿据此实施；现行方案看 [12 · §3](./12-integration-contract.md) |
-| ~~`sl-ems-frontend/docs/authentication-and-integration.md`~~ | ⚠️ **历史调研稿，已作废**：Keycloak 相关讨论已定案（不采用），仅留档；现行方案看 [12 篇](./12-integration-contract.md) |
+| ~~`sl-ems-frontend/docs/dual-login-modes.md`~~ / ~~`authentication-and-integration.md`~~ | 历史调研稿，勿据此实施；以 [12 号契约](./12-integration-contract.md) 为准 |
 | `sl-ems-frontend/docs/edge-deployment.md` | 现场端随 Debian 包交付 |
 | `sl-ems-frontend/docs/mock-mode.md` | 本地演示模式 |
 | `../io.openems.backend.authentication.api/src/.../AuthUserPasswordAuthenticationService.java` | 可替换的认证服务接口（EPL） |
