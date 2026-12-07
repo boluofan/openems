@@ -46,7 +46,7 @@
 
 | 常见动作 | 会不会触发开源 | 正确做法 |
 |-|-|-|
-| 把自己的 bundle 加进 `EdgeApp.bndrun` | ⚠️ 会（改了上游文件） | **自建** `com.<厂>.ems.application` 模块，用自己的 `.bndrun`，完全不碰上游装配文件 |
+| 把自己的 bundle 加进 `EdgeApp.bndrun` | ⚠️ 会（改了上游文件） | **自建** `com.sl.ems.application` 模块，用自己的 `.bndrun`，完全不碰上游装配文件 |
 | 改 `cnf/build.bnd`（加私有仓库、改编译级别） | ⚠️ 会 | 新增 `cnf/<厂>.bnd` 放自己的配置，bnd 会合并 `cnf/*.bnd` |
 | 新增设备驱动 bundle | ✅ 不会 | 标准做法，全部闭源 |
 | 新增控制器 bundle | ✅ 不会 | 同上 |
@@ -216,6 +216,8 @@ upstream/2026.11.0         ← 只读，永不提交（打 tag 的原始快照�
        └─ vendor/next          ← 下一个上游版本的升级试验田
 ```
 
+> 这里的 `upstream/2026.11.0` 是**分支名**（对应 `upstream` remote 的 tag 快照），不是磁盘目录。上游代码实际位于仓库根目录的 `io.openems.*/` 中，自研 bundle 放根目录一级 `com.sl.*/`，创建步骤见 [13 · §4](./13-closed-source-deployment.md)。
+
 升级节奏建议：**每季度评估一次上游**，只 cherry-pick 安全修复和你需要的设备驱动，不做全量 rebase。全量 rebase 留到大版本（如每年一次）。
 
 ### 5.5 你本地 fork 的现状与操作
@@ -251,8 +253,8 @@ git show HEAD:io.openems.edge.application/EdgeApp.bndrun | head -2
 - [ ] 装 JDK 21（不是 25）
 
 **架构**
-- [ ] 自建 `com.<厂>.ems.application` 模块 + 自己的 `.bndrun`，不改上游 `EdgeApp.bndrun`
-- [x] ~~私有 bundle 放 `proprietary/`，CI 禁止其出现 `io.openems` 包内实现代码~~ ✅ 2026-12-07 已接入 `tools/check-compliance.py`（独立 `compliance.yml` workflow + 本地 `python3 tools/check-compliance.py`），均为新增文件不扩大上游 diff；拦截能力与边界见 [08 · §7.4](./08-license-and-commercial.md)
+- [ ] 自建 `com.sl.ems.application` 模块 + 自己的 `.bndrun`，不改上游 `EdgeApp.bndrun`
+- [x] ~~私有 bundle 放独立容器目录，CI 禁止其出现 `io.openems` 包内实现代码~~ ✅ 2026-12-07 已接入 `tools/check-compliance.py`（独立 `compliance.yml` workflow + 本地 `python3 tools/check-compliance.py`），均为新增文件不扩大上游 diff。私有 bundle 实际放**根目录一级** `com.sl.*/`（bnd 不识别嵌套子目录，创建步骤见 [13 · §4](./13-closed-source-deployment.md)）；拦截能力与边界见 [08 · §7.4](./08-license-and-commercial.md)
 - [ ] 自研前端从 `io.openems.common` 的 JSON-RPC DTO 生成 TS 类型，禁止复制 `ui/src`
 
 **交付**

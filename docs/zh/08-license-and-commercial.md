@@ -284,7 +284,7 @@ flowchart TD
 
 1. **字节序**：SDM 系列默认是大端，用 `FloatDoublewordElement` 通常直接可读；若读到乱数，换 `FloatDoublewordElement` 的 `byteOrder` 或在 `Config` 里加个 `invert` 开关。
 2. **寄存器基址偏移**：手册里的地址多数是"协议地址"，部分厂商手册写的是"寄存器号"，两者差 1，接线后先单个读数验证，别一次写完再调。
-3. **装进自己的装配**：不要把新 bundle 加进上游 `EdgeApp.bndrun`（那算修改上游文件），加到你自建的 `com.<厂>.ems.application` 的 `.bndrun` 里。
+3. **装进自己的装配**：不要把新 bundle 加进上游 `EdgeApp.bndrun`（那算修改上游文件），加到你自建的 `com.sl.ems.application` 的 `.bndrun` 里。
 4. **⚠️ 寄存器资料要自己从厂商官网取。** 被删的 bundle 里曾附带 `doc/SDM120-MODBUS_Protocol.pdf` 与 `doc/SDM630Register1-5.pdf`，这两个 PDF 也在 `git rm` 范围内（已删除）。它们随私有 bundle 授权分发，**不要从 git 历史恢复它们当作开发依据**——请到厂商官网下载公开版数据手册，避免在"资料获取"环节再引入一个授权瑕疵。
 
 **工作量参考**：单款表约 1~2 人天（含现场读数验证）；两款表共用一套骨架，第二款通常半天。
@@ -347,10 +347,10 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 ### 7.1 研发侧
 
 - [ ] **锁定基线**：fork 时记录 `commit hash` + 日期 + `LICENSE-EPL-2.0` / `LICENSE-AGPL-3.0` 快照，存进内部合规档案（本文实测基线：tag `2026.11.0` / commit `3eb006a`，2026-10-30）
-- [ ] **目录分层**：在仓库里显式划分三类目录，并在 `README` 写清边界
-  - `upstream/`（EPL 原样，禁止手改）
-  - `upstream-patches/`（对 EPL 的改动，用 patch 形式管理 → 便于一键导出开源）
-  - `proprietary/`（你自研 bundle，闭源）
+- [x] **目录划分** ✅ 2026-12-07 已完成：以目录名区分代码归属，边界写在 [13 · §4](./13-closed-source-deployment.md) 与本文 §7.4
+  - `io.openems.*/`（仓库根目录，244 个上游 EPL bundle，**现状就在这里改**；任何改动都是 Modified Work）
+  - `com.sl.*/`（**根目录一级**，自研 bundle 与私有协议驱动，闭源；创建步骤见 [13 · §4](./13-closed-source-deployment.md)）
+  - 上游改动**不建副本目录**，用 git 提交历史追踪（当前 6 行），出货时在 `SOURCE-OFFER.txt` 列修改清单
 - [x] ~~**禁止跨层复制**~~ ✅ 2026-12-07 已接入 CI：脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py)，独立 workflow [`compliance.yml`](../../.github/workflows/compliance.yml) 调用；本地直接跑 `python3 tools/check-compliance.py`。脚本与 workflow 均为新增文件，不扩大上游 diff，能力边界见 §7.4
 - [x] ~~**剔除 eastron**~~ ✅ 2026-12-01 已移除（目录 + bndrun 两处，App 死链保留）
 - [x] ~~**非 KATEK 场景剔除 katek**~~ ✅ 2026-12-07 已排除装配（`EdgeApp.bndrun` 四处，连同唯一消费者 KACO hybrid10；源码目录保留）
@@ -376,19 +376,19 @@ EPL-2.0 和 AGPL-3.0 **都不授予商标权**。这意味着：
 
 ### 7.4 CI 合规边界检查（`tools/check-compliance.py`）
 
-自研 bundle 一律放 `proprietary/`，只允许 `import` / `extends` / `implements` 上游类型。检查脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py) 由**独立**的 [`compliance.yml`](../../.github/workflows/compliance.yml) 调用；本地直接跑 `python3 tools/check-compliance.py`。脚本与 workflow 都是新增文件，未改动上游 `build.yml` 与 `build.gradle.kts`，因此不扩大 EPL 开源面。
+自研 bundle 放**根目录一级**的 `com.sl.*/`（与上游 bundle 同级），只允许 `import` / `extends` / `implements` 上游类型。检查脚本 [`tools/check-compliance.py`](../../tools/check-compliance.py) 由**独立**的 [`compliance.yml`](../../.github/workflows/compliance.yml) 调用；本地直接跑 `python3 tools/check-compliance.py`。脚本与 workflow 都是新增文件，未改动上游 `build.yml` 与 `build.gradle.kts`，因此不扩大 EPL 开源面。
 
 | 检查项 | 拦截内容 | 能力 |
 |-|-|-|
-| `namespace` | `proprietary/` 下声明 `package io.openems.*`，或源码落在 `io/openems/` 路径 | **强**：硬规则，零误报；import 不受限 |
+| `namespace` | `com.sl.*/` 下声明 `package io.openems.*`，或源码落在 `io/openems/` 路径 | **强**：硬规则，零误报；import 不受限 |
 | `clones` | 自研方法体与上游任一方法体相似度 ≥ 65%（归一化 token 的 5-gram Jaccard，≥ 25 token 才参与） | **较强**：能抓到"复制后改名/改注释"；高度重写的代码抓不到，仍需评审 |
 | `upstream` | 相对基线 `3eb006a` 修改 `io.openems.*` 任何文件（含未提交改动） | **强**：git diff 事实判定；白名单仅允许 eastron 整体删除与 `EdgeApp.bndrun` 那 6 行装配摘除 |
-| `sdk` | `proprietary/` 内嵌 `.jar`/`.so`/`.dll`，`-includeresource` 嵌 jar，已知高风险依赖，`System.loadLibrary`/`Native.load` | **弱**：只能做粗筛。许可证判定与链接方式无法由 CI 可靠判断，后两项只告警不阻断 |
+| `sdk` | `com.sl.*/` 内嵌 `.jar`/`.so`/`.dll`，`-includeresource` 嵌 jar，已知高风险依赖，`System.loadLibrary`/`Native.load` | **弱**：只能做粗筛。许可证判定与链接方式无法由 CI 可靠判断，后两项只告警不阻断 |
 
 **关键结论**：三个坑里，前两个（复制上游实现、改上游 core）可以用 CI 强拦截；第三个（厂商 SDK 的 LGPL/GPL 义务）**不能只靠 CI**——静态分析无法判断 SDK 许可证与链接语义，必须由人工在引入依赖时确认，并把结论写进 `SOURCE-OFFER.txt` 的第三方组件清单。
 
 - 克隆检测的阈值与基线写在脚本顶部常量，调整后须同步本节；
-- 确需修改上游文件时，走 `upstream-patches/` + 更新脚本白名单 + 在 `SOURCE-OFFER.txt` 登记，三者缺一不可；
+- 确需修改上游文件时，走「更新脚本白名单 + 在 `SOURCE-OFFER.txt` 登记修改清单」两步，diff 保留在 git 提交历史中（不建 patch 副本目录），缺一不可；
 - 脚本在基线 tag 缺失时会自动从 `origin` 拉取 `2026.11.0`；离线环境可用 `--no-fetch` 跳过该项（会给出告警）。
 
 ---

@@ -2,11 +2,15 @@
 """
 合规边界检查：拦截会把闭源方案变成 EPL "Modified Work" 的三类动作。
 
+自研 bundle 与上游 bundle 同为仓库根目录的一级目录，靠包名前缀区分：
+  io.openems.*  上游 EPL bundle
+  com.sl.*      自研闭源 bundle（CI 检查对象）
+
 检查项：
-  namespace   自研目录不得声明 io.openems 包（只允许 import / extends / implements）
+  namespace   自研 bundle 不得声明 io.openems 包（只允许 import / extends / implements）
   clones      自研代码不得复制上游 io.openems 包内的方法体实现
-  upstream    不得修改上游文件；确需改动必须落在允许清单并登记 patch
-  sdk         自研目录不得内嵌第三方二进制库；高风险依赖只做告警
+  upstream    不得修改上游文件；确需改动必须落在允许清单并登记到 SOURCE-OFFER
+  sdk         自研 bundle 不得内嵌第三方二进制库；高风险依赖只做告警
 
 用法：
   python3 tools/check-compliance.py                 # 全部检查
@@ -30,12 +34,12 @@ from pathlib import Path
 from typing import Iterable
 
 # ---------------------------------------------------------------------------
-# 配置（项目约定：自研 bundle 一律放 proprietary/，上游目录以 io.openems. 开头）
+# 配置（自研 bundle 与上游 bundle 同为根目录一级目录，靠包名前缀区分）
 # ---------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent.parent
-PROPRIETARY_DIRS = ("proprietary",)
-UPSTREAM_PREFIX = "io.openems."
+VENDOR_PREFIX = "com.sl."       # 自研 bundle 包名前缀，bnd workspace 据此纳入构建
+UPSTREAM_PREFIX = "io.openems." # 上游 EPL bundle 包名前缀
 
 # 上游基线：与 SOURCE-OFFER / 文档记录保持一致
 BASELINE_TAG = "2026.11.0"
@@ -89,13 +93,24 @@ class Report:
         self.notes.append(msg)
 
 
-def proprietary_files(suffix: str) -> list[Path]:
-    """收集所有自研目录下的指定后缀文件。"""
+def vendor_bundles() -> list[Path]:
+    """收集根目录下所有自研 bundle（以 VENDOR_PREFIX 开头的一级目录）。
+
+    必须与上游 bundle 同级：bnd workspace 只把根目录一级目录识别为 Gradle 项目，
+    嵌套在子目录下的 bundle 不会被构建，也不该被检查。
+    """
+    return sorted(
+        entry
+        for entry in ROOT.iterdir()
+        if entry.is_dir() and entry.name.startswith(VENDOR_PREFIX)
+    )
+
+
+def vendor_files(suffix: str) -> list[Path]:
+    """收集所有自研 bundle 内的指定后缀文件。"""
     found: list[Path] = []
-    for name in PROPRIETARY_DIRS:
-        base = ROOT / name
-        if base.is_dir():
-            found.extend(p for p in base.rglob("*" + suffix) if p.is_file())
+    for base in vendor_bundles():
+        found.extend(p for p in base.rglob("*" + suffix) if p.is_file())
     return sorted(found)
 
 
@@ -125,9 +140,9 @@ def rel(path: Path) -> str:
 
 def check_namespace(report: Report) -> None:
     """自研代码不得落在 io.openems 包或其源码路径下；import / extends 不受限。"""
-    files = proprietary_files(".java")
+    files = vendor_files(".java")
     if not files:
-        report.note("namespace: 未发现 proprietary/ 目录，跳过")
+        report.note(f"namespace: 未发现 {VENDOR_PREFIX}* 自研 bundle，跳过")
         return
 
     violations = 0
@@ -232,9 +247,9 @@ def extract_methods(path: Path) -> list[Method]:
 
 def check_clones(report: Report) -> None:
     """检测自研方法体是否与上游实现高度相似。"""
-    own_files = proprietary_files(".java")
+    own_files = vendor_files(".java")
     if not own_files:
-        report.note("clones: 未发现 proprietary/ 目录，跳过")
+        report.note(f"clones: 未发现 {VENDOR_PREFIX}* 自研 bundle，跳过")
         return
 
     upstream_files = upstream_java_files()
@@ -388,9 +403,9 @@ def check_upstream(report: Report, no_fetch: bool) -> None:
 
 def check_sdk(report: Report) -> None:
     """拦截嵌入式二进制与已知高风险依赖；许可证与链接方式仍需人工判断。"""
-    files = proprietary_files("")
+    files = vendor_files("")
     if not files:
-        report.note("sdk: 未发现 proprietary/ 目录，跳过")
+        report.note(f"sdk: 未发现 {VENDOR_PREFIX}* 自研 bundle，跳过")
         return
 
     for path in files:
@@ -400,7 +415,7 @@ def check_sdk(report: Report) -> None:
                 "静态嵌入会把依赖的许可证义务带进 bundle，应改为动态加载或独立进程"
             )
 
-    for path in proprietary_files(".bnd"):
+    for path in vendor_files(".bnd"):
         text = path.read_text(encoding="utf-8", errors="replace")
         if re.search(r"-includeresource\s*:.*\.jar", text, re.I):
             report.fail(
@@ -414,7 +429,7 @@ def check_sdk(report: Report) -> None:
                     "确认前不得出货"
                 )
 
-    for path in proprietary_files(".java"):
+    for path in vendor_files(".java"):
         text = path.read_text(encoding="utf-8", errors="replace")
         if re.search(r"\bSystem\.loadLibrary\s*\(|\bNative\.load\s*\(", text):
             report.warn(

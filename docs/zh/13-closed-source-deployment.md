@@ -109,34 +109,131 @@ Edge 侧要接的私有协议设备（PCS、BMS、电表、充电桩），全部
 
 ## 4. 私有协议设备驱动：闭源配方
 
-以"某厂家 PCS 走私有 TCP 协议、某厂家 BMS 走私有 CAN 帧"为例，每类设备建一个 bundle：
+以"某厂家 PCS 走私有 TCP 协议、某厂家 BMS 走私有 CAN 帧"为例，每类设备建一个 bundle。**bundle 目录位于仓库根目录一级**，与 `io.openems.*` 上游 bundle 同级。自建 application、认证模块等其他自研 bundle 也沿用本章的目录与 `bnd.bnd` 规则，只是不需要 §4.3 的 OSGi 组件三件套。bnd workspace 只把根目录一级目录识别为 Gradle 项目，嵌套在子目录下的 bundle 不会被构建——实测：在某子目录放一个 `bnd.bnd` 后跑 `gradlew projects`，只显示该一级目录而非嵌套 bundle。**无需修改 `settings.gradle.kts`**，bnd 自动发现根目录一级目录。
+
+### 4.1 目录骨架
+
+以 `com.sl.edge.pcs.huawei` 为例，源码路径必须与包名一一对应：
 
 ```
-com.<厂>.edge.pcs.<vendor>/
-  ├─ Config.java       配置项，自己写
-  ├─ <Vendor>.java     接口，extends OpenemsComponent
-  ├─ <Vendor>Impl.java 实现 SymmetricEss / ElectricityMeter 等上游接口
-  ├─ bnd.bnd           -buildpath 只 import 上游 API；Bundle-License 填自有协议
-  └─ readme.adoc
+openems/
+└── com.sl.edge.pcs.huawei/              ← 根目录一级，bnd 才能识别
+     ├── bnd.bnd
+     ├── readme.adoc
+     └── src/com/sl/edge/pcs/huawei/
+          ├── Config.java                ← OSGi 配置接口
+          ├── PcsHuawei.java             ← 对外接口，extends 上游类型
+          └── PcsHuaweiImpl.java         ← 实现类，implements 上游 Nature
 ```
 
-**做法要点**：
+包名**必须**以 `com.sl.` 开头，源码路径**不得**出现 `io/openems/`。CI 的 `namespace` 检查对此硬拦截（见 §4.6）。
+
+### 4.2 `bnd.bnd` 模板
+
+照抄上游结构，只改三处：包名、`Bundle-License`（填自有协议）、`-buildpath`（只列用到的上游 API）：
+
+```
+Bundle-Name: SL Edge PCS Huawei
+Bundle-Vendor: <你的公司名>
+Bundle-Version: 1.0.0.${tstamp}
+Bundle-License: Proprietary          ← 填你的自有协议，不要填 EPL
+
+-buildpath: \
+	${buildpath},\
+	io.openems.common,\
+	io.openems.edge.common,\
+	io.openems.edge.ess.api,\
+
+-testpath: \
+	${testpath}
+```
+
+不要用 `-includeresource` 把第三方 jar 嵌进 bundle——CI 的 `sdk` 检查会拦截，且 LGPL/GPL 依赖会把传染性义务带进你的 bundle（见 §4.5）。
+
+### 4.3 三个 Java 文件的最小骨架
+
+**`Config.java`** —— 配置接口，写法照抄上游，包名用自己的：
+
+```java
+package com.sl.edge.pcs.huawei;
+
+import org.osgi.service.metatype.annotations.AttributeDefinition;
+import org.osgi.service.metatype.annotations.ObjectClassDefinition;
+
+@ObjectClassDefinition(name = "PCS Huawei", description = "私有协议 PCS")
+@interface Config {
+
+	@AttributeDefinition(name = "Component-ID", description = "唯一组件 ID")
+	String id() default "pcs0";
+
+	@AttributeDefinition(name = "Is enabled?", description = "是否启用")
+	boolean enabled() default true;
+
+	// 私有协议参数自己加：IP、端口、寄存器地址、轮询周期……
+	String webconsole_configurationFactory_nameHint() default "PCS Huawei [{id}]";
+}
+```
+
+**`PcsHuawei.java`** —— 对外接口，只 `extends` 上游类型：
+
+```java
+package com.sl.edge.pcs.huawei;
+
+import io.openems.edge.common.component.OpenemsComponent;
+
+public interface PcsHuawei extends OpenemsComponent {
+	// ChannelId 声明放在这里，不要往 io.openems.* 包里加东西
+}
+```
+
+**`PcsHuaweiImpl.java`** —— 实现类，继承/实现上游类型，但**方法体全部自己写**：
+
+```java
+package com.sl.edge.pcs.huawei;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.ConfigurationPolicy;
+import org.osgi.service.metatype.annotations.Designate;
+
+import io.openems.edge.common.component.AbstractOpenemsComponent;
+import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.ess.api.SymmetricEss;
+
+@Designate(ocd = Config.class, factory = true)
+@Component(//
+		name = "Pcs.Huawei", //
+		immediate = true, //
+		configurationPolicy = ConfigurationPolicy.REQUIRE //
+)
+public class PcsHuaweiImpl extends AbstractOpenemsComponent
+		implements PcsHuawei, SymmetricEss, OpenemsComponent {
+
+	// 协议解析、寄存器映射、控制策略全部自己实现。
+	// 只 extends / implements 上游类型，不复制上游 Impl 的方法体。
+}
+```
+
+> **继承 ≠ 复制**：`extends AbstractOpenemsComponent`、`implements SymmetricEss` 属于"仅为链接而引用接口/类型"，是 EPL §1 允许的；把上游 `Impl` 的方法体复制过来改名才是 Modified Work。CI 的 `clones` 检查抓的正是后者。
+
+### 4.4 做法要点
 
 | 步骤 | 做法 | 为什么闭源 |
 |-|-|-|
 | 1 | 只 `import io.openems.edge.ess.api.*`、`io.openems.edge.common.component.*` 等接口 | EPL §1 例外：仅为链接而引用接口 |
 | 2 | 只用上游 `ChannelId` 常量，自定义 Nature 放在自己的 bundle 里 | 不往 `io.openems.edge.*` 包里加东西 |
 | 3 | 协议解析、寄存器映射、控制策略全自己写 | 不含任何 Program 实现代码 |
-| 4 | 装进**自建** `com.<厂>.ems.application` 的 `.bndrun` | 不改上游 `EdgeApp.bndrun` |
+| 4 | 装进**自建** `com.sl.ems.application` 的 `.bndrun` | 不改上游 `EdgeApp.bndrun` |
 | 5 | `Bundle-License` 填自有协议，不填 EPL | 明确主张闭源 |
 
-**三个不能踩的坑**：
+### 4.5 三个不能踩的坑
 
 - ❌ 复制上游 `AbstractOpenemsComponent` 或某个 `Impl` 的实现代码过来改——那一刻你的 bundle 变成 Modified Work，必须 EPL 公开；
 - ❌ 为接设备去改上游 core 加接口——那个文件要开源，且污染后续每次升级；
 - ❌ 厂商 SDK 若是 LGPL/GPL，静态链接会把义务带进你的 bundle——优先按公开协议文档自己实现；必须用时选动态加载或独立进程。
 
-**CI 拦截情况**：前两项已由 `tools/check-compliance.py` 强拦截（独立 `compliance.yml` workflow，本地 `python3 tools/check-compliance.py`，能力边界见 [08 · §7.4](./08-license-and-commercial.md)）；第三项 CI 只能粗筛嵌入式二进制与已知依赖，**许可证结论必须人工确认并写入 `SOURCE-OFFER.txt`**。
+### 4.6 CI 拦截情况
+
+前两项已由 `tools/check-compliance.py` 强拦截（独立 `compliance.yml` workflow，本地 `python3 tools/check-compliance.py`，能力边界见 [08 · §7.4](./08-license-and-commercial.md)）；第三项 CI 只能粗筛嵌入式二进制与已知依赖，**许可证结论必须人工确认并写入 `SOURCE-OFFER.txt`**。
 
 > 参考骨架：[`io.openems.edge.meter.chint`](../../io.openems.edge.meter.chint)（EPL，最精简的 Modbus 驱动）。**只参考结构，不复制实现代码**。
 
@@ -179,7 +276,7 @@ Backend 也变成"分发"，所以 Backend 交付包里同样放：
 
 **为什么不把它消掉**：上游原始 `EdgeApp.bndrun` 里带着**无授权的 eastron** 和 **LGPL 的 katek**，不能简单恢复原样；要真正零 diff 得把整套装配迁到自建 application + 自己的 bndrun，并确认构建链再也不碰上游文件，工程与验证成本不小。**6 行 diff 的披露成本几乎为零**，换来的是"仓库里没有任何无授权组件引用"的清晰状态，非常划算。
 
-**以后所有新增一律走"新增 bundle + 自建装配"**，让这 6 行成为永久性的全部开源面。任何不得不改上游的地方，用 `upstream-patches/` 目录以 patch 形式管理，出货时随源码一并提供。
+**以后所有新增一律走"新增 bundle + 自建装配"**，让这 6 行成为永久性的全部开源面。任何不得不改上游的地方，改动直接留在 git 提交历史里（**不建** `upstream/` 或 `upstream-patches/` 副本目录），出货时在 `SOURCE-OFFER.txt` 列修改清单并说明获取方式。自研代码统一放**根目录一级**的 `com.sl.*/`，目录约定见本文 §4。
 
 ---
 
@@ -190,7 +287,7 @@ Backend 也变成"分发"，所以 Backend 交付包里同样放：
 | `LICENSE-EPL-2.0` 全文 | 仓库根目录 | 所有分发形态（Edge / 私有化 Backend） |
 | `SOURCE-OFFER.txt` | 从 [`SOURCE-OFFER.template.txt`](./SOURCE-OFFER.template.txt) 复制填写 | 同上；SaaS 不需要 |
 | 可长期访问的源码地址或书面索取邮箱 | 自行准备 | 同上 |
-| 修改清单 + patch 文件 | `upstream-patches/`，当前为 6 行装配移除 | 同上 |
+| 修改清单 | `SOURCE-OFFER.txt` §4；diff 从 git 历史导出（基线 `3eb006a`，当前 6 行装配移除） | 同上 |
 | SBOM | `cnf/pom.xml`（bnd `-pom` 生成） | 审计/投标常要求 |
 | 独立模块声明 | `SOURCE-OFFER.txt` §5，填写自研 bundle 清单 | 同上 |
 | 双许可组件选择记录 | jSerialComm / jmdns / jna 均选 Apache-2.0 | 同上 |
