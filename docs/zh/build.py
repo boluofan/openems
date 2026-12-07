@@ -30,6 +30,7 @@ DOCS = [
     ("10-custom-ui-and-auth.md", "10 自研前端与登录授权"),
     ("11-development-plan.md", "11 项目开发计划"),
     ("12-integration-contract.md", "12 三方对接契约"),
+    ("13-closed-source-deployment.md", "13 闭源商用与部署形态"),
 ]
 
 
